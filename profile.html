@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的身份 · 火车站打卡</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
+    --border: #e5e7eb; --accent: #c8372d; --accent-soft: #fdf1f0; --accent-border: #f3c7c3;
+    --green: #167247; --green-soft: #ebf6f0; --green-border: #c9e7d6;
+    --blue: #24568c; --blue-soft: #eef5ff; --blue-line: #cfe0f6;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .page { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 18px 14px 40px; }
+  @media (min-width: 520px) { .page { margin: 20px auto; border-radius: 20px; box-shadow: 0 8px 28px rgba(20,25,35,0.08); background: var(--bg); padding: 22px 20px 32px; } }
+  .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .back-btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 5px 11px; font-size: 13px; text-decoration: none; display: inline-block; }
+  .top-bar h1 { margin: 0; font-size: 21px; }
+  .lead { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .prof-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .big-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--green-border); }
+  .big-avatar.locked { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+  .nick-big { font-size: 17px; font-weight: 700; word-break: break-word; }
+  .status-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; margin-left: 6px; vertical-align: middle; background: #f1f3f5; color: #606a78; border: 1px solid var(--border); }
+  .status-tag.ok { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .inp { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; color: var(--text); outline: none; }
+  .inp:focus { border-color: var(--accent); }
+  .btn-main { border: none; background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+  .btn-ghost { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .btn-main:disabled, .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .alias-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .alias-val { font-weight: 600; color: var(--green); word-break: break-all; }
+  .copy-link { border: none; background: transparent; color: var(--blue); font-size: 12px; padding: 2px 4px; cursor: pointer; }
+  .err { margin-top: 8px; color: #b42318; font-size: 12.5px; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 7px; padding: 7px 9px; line-height: 1.5; }
+  .ok-bar { margin-top: 8px; color: var(--green); font-size: 12.5px; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 7px; padding: 7px 9px; line-height: 1.5; }
+
+  .alias-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; }
+  .alias-item.cur { background: var(--blue-soft); border-color: var(--blue-line); }
+  .ibtn { border-radius: 7px; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border); white-space: nowrap; }
+  .ibtn.main { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ibtn.ghost { background: #fff; color: var(--muted); }
+  .ibtn:disabled { opacity: 0.6; cursor: default; }
+  .verify-box { margin-top: 10px; border: 1.5px solid var(--accent-border); background: #fffafa; border-radius: 10px; padding: 11px; }
+  .verify-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .verify-opt { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; cursor: pointer; }
+  .local-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
+  .local-row:last-child { border-bottom: none; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: rgba(29,33,41,0.93); color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200; text-align: center; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top-bar">
+    <a href="./index.html" class="back-btn">← 返回打卡</a>
+    <h1>我的身份</h1>
+  </div>
+  <p class="lead">不用注册登录。每人有一座固定的车站代号用来找回身份；抢到首添或首卡后，昵称永久锁定归你。</p>
+
+  <section class="card">
+    <h2>我的昵称</h2>
+    <div class="prof-head">
+      <div id="bigAvatar" class="big-avatar">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="currentColor"></path></svg>
+      </div>
+      <div style="min-width:0">
+        <div><span id="pNickDisplay" class="nick-big">还没起昵称</span><span id="pStatusTag" class="status-tag">待起昵称</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px" id="pNickSub">起一个喜欢的名字，抢到首添或首卡就会锁定归你</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <input type="text" id="nickInput" class="inp" placeholder="2～12 个字，起个自己喜欢的名字" maxlength="16" autocomplete="off">
+      <button type="button" id="saveNickBtn" class="btn-main">保存昵称</button>
+    </div>
+    <div id="nickLockBanner" class="ok-bar" hidden></div>
+    <div id="nickHint" class="hint">拿到任意一座站的首添或首卡前，昵称可以随便改（名字不能跟别人重复）。一旦抢到首添或首卡，当下的名字就永远归你，不能再改。</div>
+    <div id="nickErr" class="err" hidden></div>
+
+    <div class="alias-box">
+      <span style="flex:1;min-width:180px">车站代号（找回用，固定不变）：<span class="alias-val" id="idFixedAliasText">…</span></span>
+      <button type="button" id="copyAliasBtn" class="copy-link">复制代号</button>
+    </div>
+    <div style="margin-top:10px">
+      <button type="button" id="newIdBtn" class="btn-ghost" style="font-size:12.5px;padding:6px 10px">换个新身份</button>
+      <span style="font-size:11.5px;color:var(--muted);margin-left:8px">当前身份已记在本机浏览器，换身份前请确认已记住代号</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>找回旧身份（换设备或清了缓存）</h2>
+    <div class="hint" style="margin-top:0;margin-bottom:8px">第 1 步：按车站代号或昵称找到你之前的身份，点「找回这个身份」。<br>第 2 步：勾选你在那个身份下真正打过卡的车站，核对通过就能找回。</div>
+    <div class="row">
+      <input type="text" id="aliasSearchInput" class="inp" placeholder="输入车站代号或昵称筛选，如：济南 / 铁道" autocomplete="off">
+    </div>
+    <div id="idErr" class="err" hidden></div>
+    <div id="aliasPickList" style="margin-top:8px;max-height:240px;overflow-y:auto"></div>
+
+    <div id="verifyBox" class="verify-box" hidden>
+      <div style="font-weight:600;font-size:13px;margin-bottom:5px">第 2 步：核对打卡记录（代号：<span id="verifyTargetName" style="color:var(--accent)"></span>）</div>
+      <div class="hint" id="verifyPrompt" style="margin-top:0"></div>
+      <div id="verifyOpts" class="verify-opts"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="btn-main" id="verifySubmitBtn" style="font-size:12.5px;padding:6px 11px">提交核验找回</button>
+        <button type="button" class="btn-ghost" id="verifyNewBtn" style="font-size:12px;padding:6px 10px">换一组题</button>
+        <button type="button" class="btn-ghost" id="verifyCloseBtn" style="font-size:12px;padding:6px 10px">收起</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="localListCard" hidden>
+    <h2>本机使用过的身份</h2>
+    <div id="localList"></div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // ===== 云端后端（Supabase）配置：切换环境只改这两行 =====
+  var SB_URL = 'https://bkcfqnhlaviuhdeobxrv.supabase.co';
+  var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
+  var ID_KEY = 'station-grabnick-identities-v1';
+  var idStore = loadIdStore();
+  var curToken = null, verifyTargetUid = '', dirItems = [], dirTimer = null, toastTimer = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  function reqJson(url, opts, timeoutMs) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); reject(new Error('timeout')); }, timeoutMs || 4000);
+      var o = { method: opts.method || 'GET', headers: opts.headers || {}, body: opts.body, signal: ctrl.signal };
+      fetch(url, o).then(function (r) { return r.json().then(function (j) { clearTimeout(timer); resolve({ status: r.status, body: j }); }, function (e) { clearTimeout(timer); reject(e); }); }).catch(function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function sbRpc(fn, payload, ms) {
+    return reqJson(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+      body: JSON.stringify(payload || {})
+    }, ms || 5000);
+  }
+  function loadIdStore() {
+    try { var raw = localStorage.getItem(ID_KEY); if (raw) { var p = JSON.parse(raw); if (p && p.currentUid !== undefined && p.map) return p; } } catch (e) {}
+    return { currentUid: '', map: {} };
+  }
+  function saveIdStore() { try { localStorage.setItem(ID_KEY, JSON.stringify(idStore)); } catch (e) {} }
+  function curUid() { return idStore.currentUid || 'pending_local'; }
+  function curProfile() {
+    var p = idStore.map[idStore.currentUid];
+    if (p) return { uid: p.uid, nickname: p.nickname || '', alias: p.alias || '', nickLocked: Boolean(p.nickLocked), lockedByHonor: p.lockedByHonor || '', secret: p.secret || '' };
+    return { uid: '', nickname: '', alias: '', nickLocked: false, lockedByHonor: '', secret: '' };
+  }
+  function curSecret() { var p = idStore.map[idStore.currentUid]; return (p && p.secret) || ''; }
+  function storeProfile(uk, nk, al, locked, reason, secret) {
+    var prev = idStore.map[uk] || {};
+    var isLocked = locked === undefined ? Boolean(prev.nickLocked) : Boolean(locked);
+    idStore.map[uk] = { uid: uk, nickname: (nk || (isLocked ? prev.nickname : '')) || '', alias: al || prev.alias || '', nickLocked: isLocked, lockedByHonor: reason !== undefined ? reason : (prev.lockedByHonor || ''), secret: secret !== undefined ? (secret || '') : (prev.secret || '') };
+    saveIdStore();
+  }
+
+  function renderProf() {
+    var prof = curProfile();
+    document.getElementById('pNickDisplay').textContent = prof.nickname || '还没起昵称';
+    var st = document.getElementById('pStatusTag');
+    st.className = prof.nickLocked ? 'status-tag ok' : 'status-tag';
+    st.textContent = prof.nickLocked ? '已锁定' : (prof.nickname ? '未锁定' : '待起昵称');
+    document.getElementById('pNickSub').textContent = prof.nickLocked ? ('昵称已通过「' + (prof.lockedByHonor || '首功') + '」永久锁定归你') : (prof.nickname ? '还没抢到首添首卡，仍可改名；抢到后就会锁定' : '起一个喜欢的名字，抢到首添或首卡就会锁定归你');
+    document.getElementById('bigAvatar').className = 'big-avatar' + (prof.nickLocked ? ' locked' : '');
+
+    var ni = document.getElementById('nickInput'), sb = document.getElementById('saveNickBtn');
+    ni.readOnly = Boolean(prof.nickLocked);
+    sb.disabled = Boolean(prof.nickLocked);
+    sb.textContent = prof.nickLocked ? '已锁定不可改' : '保存昵称';
+    if (document.activeElement !== ni) ni.value = prof.nickname;
+    document.getElementById('nickLockBanner').hidden = !prof.nickLocked;
+    if (prof.nickLocked) document.getElementById('nickLockBanner').textContent = '昵称「' + prof.nickname + '」已永久锁定归你，全站只有你能用。';
+    document.getElementById('nickHint').hidden = Boolean(prof.nickLocked);
+    document.getElementById('idFixedAliasText').textContent = prof.alias || '…';
+
+    // 本机使用过的身份列表
+    var keys = Object.keys(idStore.map);
+    var lc = document.getElementById('localListCard'), box = document.getElementById('localList');
+    if (keys.length <= 1) { lc.hidden = true; return; }
+    lc.hidden = false;
+    var html = '';
+    keys.forEach(function (uk) {
+      var p = idStore.map[uk], isCur = uk === idStore.currentUid;
+      html += '<div class="local-row"><div style="min-width:0;flex:1"><div style="font-weight:600">' + esc(p.nickname || '还没起昵称') + (isCur ? '（当前）' : '') + '</div><div style="font-size:11.5px;color:var(--muted);word-break:break-all">' + esc(p.alias || '') + '</div></div>' +
+        '<button type="button" class="ibtn ' + (isCur ? 'ghost' : 'main') + '" data-switch-uid="' + esc(uk) + '" ' + (isCur ? 'disabled' : '') + '>' + (isCur ? '使用中' : '切换') + '</button></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function applyEnsureResult(b, usedSecret, profile) {
+    var prevUid = idStore.currentUid;
+    storeProfile(b.user_key, b.nickname, b.alias, Boolean(b.nick_locked), b.locked_by_honor || '', b.secret || usedSecret || '');
+    if (!prevUid || prevUid === (profile && profile.uid)) idStore.currentUid = b.user_key;
+    saveIdStore(); renderProf();
+  }
+  function ensureBackendIdentity(profile) {
+    var wantUid = profile && profile.uid ? profile.uid : '';
+    var wantSecret = profile && profile.secret ? profile.secret : '';
+    return sbRpc('api_ensure_profile', { p_user_key: wantUid, p_secret: wantSecret }, 7000).then(function (res) {
+      var b = res.body || {};
+      if (res.status === 200 && b.ok) { applyEnsureResult(b, wantSecret, profile); return true; }
+      // 本机旧身份没有云端钥匙（或钥匙已失效）：换领一个全新的云端身份
+      if (wantUid && res.status === 200 && (b.code === 'identity_mismatch' || (b.message || '').indexOf('凭证') !== -1)) {
+        return sbRpc('api_ensure_profile', { p_user_key: '', p_secret: '' }, 7000).then(function (r2) {
+          var b2 = r2.body || {};
+          if (r2.status === 200 && b2.ok) { applyEnsureResult(b2, '', profile); return true; }
+          return false;
+        });
+      }
+      return false;
+    }).catch(function () { renderProf(); return false; });
+  }
+
+  function saveNick(val, callback) {
+    var prof = curProfile();
+    if (prof.nickLocked) { if (callback) callback(false); return; }
+    var btn = document.getElementById('saveNickBtn'), errEl = document.getElementById('nickErr');
+    errEl.hidden = true;
+    if (!val) { errEl.textContent = '先填一个 2～12 个字的名字。'; errEl.hidden = false; if (callback) callback(false); return; }
+    btn.disabled = true; btn.textContent = '保存中…';
+    sbRpc('api_set_nick', { p_user_key: curUid(), p_secret: curSecret(), p_new_nick: val }, 6000).then(function (res) {
+      btn.disabled = false; btn.textContent = '保存昵称';
+      if (res.status === 200 && res.body.ok) {
+        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '');
+        renderProf();
+        toast(res.body.message || ('昵称已保存：' + res.body.nickname));
+        loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
+        if (callback) callback(true);
+      } else {
+        errEl.textContent = res.body.message || '昵称保存失败，请换一个';
+        errEl.hidden = false;
+        if (callback) callback(false);
+      }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '保存昵称';
+      storeProfile(curUid(), val, prof.alias, false, '');
+      renderProf();
+      toast('网络未连接，昵称先记在本机');
+      if (callback) callback(false);
+    });
+  }
+
+  function showIdErr(m) { var e = document.getElementById('idErr'); e.textContent = m; e.hidden = false; }
+
+  function loadAliasDirectory(q) {
+    return sbRpc('api_directory', { p_q: q || '' }, 4000).then(function (res) {
+      var box = document.getElementById('aliasPickList');
+      if (res.status === 200 && res.body.ok) {
+        dirItems = res.body.items || [];
+        if (!dirItems.length) { box.innerHTML = '<div class="hint">' + (q ? '没找到匹配的身份，换个站名或代号试试。' : '还没有身份记录。') + '</div>'; return; }
+        var html = '';
+        dirItems.forEach(function (it, idx) {
+          var isCur = Boolean(it.alias) && it.alias === curProfile().alias;
+          html += '<div class="alias-item' + (isCur ? ' cur' : '') + '"><div style="min-width:0;flex:1">' +
+            '<div style="font-weight:600;word-break:break-all">代号：' + esc(it.alias) + '</div>' +
+            '<div style="color:#4b5563;font-size:11.5px;margin-top:2px;word-break:break-all">昵称：' + esc(it.nickname || '未起昵称') + '</div>' +
+            '<div style="color:var(--muted);font-size:11px">添加 ' + it.add_count + ' 站 · 打卡 ' + it.ck_count + ' 次</div></div>' +
+            '<button type="button" class="ibtn ' + (isCur ? 'ghost' : 'main') + '" data-dir-idx="' + idx + '" ' + (isCur ? 'disabled' : '') + '>' + (isCur ? '当前使用' : '找回这个身份') + '</button></div>';
+        });
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = '<div class="hint">暂时无法拉取身份列表。</div>';
+      }
+    }).catch(function () { document.getElementById('aliasPickList').innerHTML = '<div class="hint">网络连接失败，无法拉取身份列表。</div>'; });
+  }
+
+  function startChallenge(targetUid) {
+    verifyTargetUid = targetUid;
+    sbRpc('api_start_recover', { p_target: targetUid }, 4000).then(function (res) {
+      if (res.status === 200 && res.body.ok) {
+        curToken = res.body.token;
+        var tDir = dirItems.find(function (x) { return x.alias === targetUid; });
+        document.getElementById('verifyTargetName').textContent = (tDir && tDir.alias) || res.body.target_alias || '';
+        document.getElementById('verifyPrompt').textContent = res.body.prompt || '';
+        document.getElementById('idErr').hidden = true;
+        var optBox = document.getElementById('verifyOpts');
+        optBox.innerHTML = '';
+        (res.body.options || []).forEach(function (name) {
+          var lb = document.createElement('label'); lb.className = 'verify-opt';
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = name;
+          var sp = document.createElement('span'); sp.textContent = name;
+          lb.appendChild(cb); lb.appendChild(sp); optBox.appendChild(lb);
+        });
+        document.getElementById('verifyBox').hidden = false;
+      } else {
+        curToken = null;
+        showIdErr(res.body.message || '暂时无法发起核验');
+      }
+    }).catch(function () { showIdErr('核验服务未响应，请检查网络后再试。'); });
+  }
+
+  document.getElementById('saveNickBtn').addEventListener('click', function () { if (!curProfile().nickLocked) saveNick(document.getElementById('nickInput').value.trim(), function () {}); });
+  document.getElementById('nickInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveNickBtn').click(); } });
+  document.getElementById('copyAliasBtn').addEventListener('click', function () {
+    var al = document.getElementById('idFixedAliasText').textContent;
+    if (navigator.clipboard && al && al !== '…') { navigator.clipboard.writeText(al).then(function () { toast('代号已复制'); }, function () { toast(al); }); }
+    else toast(al);
+  });
+  document.getElementById('newIdBtn').addEventListener('click', function () {
+    sbRpc('api_ensure_profile', { p_user_key: '', p_secret: '' }, 7000).then(function (res) {
+      if (res.status === 200 && res.body.ok) {
+        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '', res.body.secret || '');
+        idStore.currentUid = res.body.user_key; saveIdStore(); renderProf();
+        loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
+        toast('已切换到一个新身份（代号已换，之前的身份仍保留在本机列表里）');
+      }
+    }).catch(function () { toast('网络未连接，暂时无法分新身份'); });
+  });
+  document.getElementById('aliasSearchInput').addEventListener('input', function (e) { clearTimeout(dirTimer); var v = e.target.value.trim(); dirTimer = setTimeout(function () { loadAliasDirectory(v); }, 180); });
+  document.getElementById('aliasPickList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-dir-idx]'); if (!b) return;
+    var it = dirItems[Number(b.getAttribute('data-dir-idx'))];
+    if (!it || !it.alias || it.alias === curProfile().alias) return;
+    startChallenge(it.alias);
+  });
+  document.getElementById('verifyNewBtn').addEventListener('click', function () { if (verifyTargetUid) startChallenge(verifyTargetUid); });
+  document.getElementById('verifyCloseBtn').addEventListener('click', function () { document.getElementById('verifyBox').hidden = true; curToken = null; });
+  document.getElementById('verifySubmitBtn').addEventListener('click', function () {
+    if (!curToken) { showIdErr('题目已失效，请点「换一组题」。'); return; }
+    var checked = [];
+    document.querySelectorAll('#verifyOpts input[type="checkbox"]:checked').forEach(function (cb) { checked.push(cb.value); });
+    if (!checked.length) { showIdErr('请至少勾选你打过卡的车站后再提交。'); return; }
+    var btn = document.getElementById('verifySubmitBtn'); btn.disabled = true;
+    sbRpc('api_verify_recover', { p_token: curToken, p_selected: checked }, 6000).then(function (res) {
+      btn.disabled = false;
+      if (res.status === 200 && res.body.ok) {
+        curToken = null;
+        document.getElementById('verifyBox').hidden = true;
+        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '', res.body.secret || '');
+        idStore.currentUid = res.body.user_key; saveIdStore();
+        document.getElementById('idErr').hidden = true;
+        renderProf(); loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
+        toast('核验通过！已找回「' + (res.body.nickname || res.body.alias) + '」');
+      } else {
+        document.querySelectorAll('#verifyOpts input[type="checkbox"]:checked').forEach(function (cb) { cb.checked = false; });
+        if (res.body.expired || (res.body.message || '').indexOf('作废') !== -1) { if (res.body.expired) curToken = null; }
+        showIdErr(res.body.message || '核验未通过，请重新勾选');
+      }
+    }).catch(function () { btn.disabled = false; showIdErr('核验服务未响应，请稍后重试。'); });
+  });
+  document.getElementById('localList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-switch-uid]'); if (!b) return;
+    var uk = b.getAttribute('data-switch-uid');
+    if (!idStore.map[uk]) return;
+    idStore.currentUid = uk; saveIdStore(); renderProf();
+    ensureBackendIdentity(idStore.map[uk]).then(function () { loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim()); });
+  });
+
+  renderProf();
+  ensureBackendIdentity(idStore.map[idStore.currentUid] || { uid: '' }).then(function () {
+    loadAliasDirectory('');
+  });
+})();
+</script>
+</body>
+</html>
