@@ -22,6 +22,10 @@
   .back-btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 5px 11px; font-size: 13px; text-decoration: none; display: inline-block; }
   .top-bar h1 { margin: 0; font-size: 21px; }
   .lead { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+  .stats { margin: 0 0 12px; background: var(--card); border: 1px solid var(--border); border-radius: 13px; display: grid; grid-template-columns: repeat(3,1fr); padding: 11px 4px; text-align: center; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat b { display: block; font-size: 22px; line-height: 1.2; }
+  .stat span { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
@@ -56,6 +60,7 @@
   .verify-opt { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; cursor: pointer; }
   .local-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
   .local-row:last-child { border-bottom: none; }
+  .footer { margin-top: 18px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.8; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: rgba(29,33,41,0.93); color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200; text-align: center; }
   .toast.show { opacity: 1; }
 </style>
@@ -67,6 +72,12 @@
     <h1>我的身份</h1>
   </div>
   <p class="lead">不用注册登录。每人有一座固定的车站代号用来找回身份；抢到首添或首卡后，昵称永久锁定归你。</p>
+
+  <section class="stats" id="pStats">
+    <div class="stat"><b id="statStations">0</b><span>去过的车站</span></div>
+    <div class="stat"><b id="statTimes">0</b><span>累计打卡次数</span></div>
+    <div class="stat"><b id="statAdded">0</b><span>添加过的站</span></div>
+  </section>
 
   <section class="card">
     <h2>我的昵称</h2>
@@ -98,7 +109,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="find" style="scroll-margin-top:12px">
     <h2>找回旧身份（换设备或清了缓存）</h2>
     <div class="hint" style="margin-top:0;margin-bottom:8px">第 1 步：按车站代号或昵称找到你之前的身份，点「找回这个身份」。<br>第 2 步：勾选你在那个身份下真正打过卡的车站，核对通过就能找回。</div>
     <div class="row">
@@ -123,6 +134,14 @@
     <h2>本机使用过的身份</h2>
     <div id="localList"></div>
   </section>
+
+  <footer class="footer">
+    <div>首添 / 首卡规则：用户第一个补进库的车站记首添；所有车站都开放首卡，但必须 2 公里内现场打卡才得首卡（超距只记日志），首卡永久归首任。</div>
+    <div style="margin-top:8px">
+      <a href="./architecture-checklist.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px;margin-right:10px">内部架构说明</a>
+      <a href="./milestone-plan.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px">首功规则方案页</a>
+    </div>
+  </footer>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -172,8 +191,26 @@
     saveIdStore();
   }
 
+  // 统计条：读首页同一份本机数据（station-grabnick-onepage-v1），按当前身份统计
+  var HOME_LS_KEY = 'station-grabnick-onepage-v1';
+  function readHomeState() {
+    try { var raw = localStorage.getItem(HOME_LS_KEY); if (!raw) return null; var p = JSON.parse(raw); return (p && typeof p === 'object') ? p : null; } catch (e) { return null; }
+  }
+  function statKeyOf(n) { var s = String(n || '').replace(/\s+/g, ''); return s.slice(-1) === '站' ? s.slice(0, -1) : s; }
+  function renderStats() {
+    var hs = readHomeState(), me = curUid();
+    var all = (hs && Array.isArray(hs.localCheckins)) ? hs.localCheckins : [];
+    var recs = all.filter(function (r) { return r && r.owner === me && !r.deleted; });
+    var uniq = {}; recs.forEach(function (r) { uniq[statKeyOf(r.name)] = true; });
+    var addedList = (hs && hs.localAddHistory && Array.isArray(hs.localAddHistory[me])) ? hs.localAddHistory[me] : [];
+    document.getElementById('statStations').textContent = Object.keys(uniq).length;
+    document.getElementById('statTimes').textContent = recs.length;
+    document.getElementById('statAdded').textContent = addedList.length;
+  }
+
   function renderProf() {
     var prof = curProfile();
+    renderStats();
     document.getElementById('pNickDisplay').textContent = prof.nickname || '还没起昵称';
     var st = document.getElementById('pStatusTag');
     st.className = prof.nickLocked ? 'status-tag ok' : 'status-tag';
@@ -365,6 +402,7 @@
   });
 
   renderProf();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) renderProf(); });
   ensureBackendIdentity(idStore.map[idStore.currentUid] || { uid: '' }).then(function () {
     loadAliasDirectory('');
   });
