@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>一条发言 · 车站随便聊 · 火车站打卡</title>
+<title>一条发言 · 站前广场 · 火车站打卡</title>
 <style>
   :root {
     --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
@@ -43,8 +43,8 @@
 <body>
 <main class="page">
   <div class="top-bar">
-    <span class="brand"><b>火车站打卡</b> · 车站随便聊</span>
-    <a class="go-btn" href="./index.html">去随便聊</a>
+    <span class="brand"><b>火车站打卡</b> · 站前广场</span>
+    <a class="go-btn" href="./board.html">进站前广场</a>
   </div>
 
   <div id="stateBox" class="card state">
@@ -62,7 +62,7 @@
       <div class="fm-tags" id="msgTags"></div>
     </section>
 
-    <a class="cta" href="./index.html">也来「车站随便聊」说两句 →</a>
+    <a class="cta" href="./board.html">也去「站前广场」说两句 →</a>
     <div class="cta-sub">只读分享页 · 这条发言由作者公开分享，删除后链接立即失效</div>
   </div>
 </main>
@@ -118,7 +118,7 @@
       return;
     }
     var m = res.body.item;
-    document.title = '一条发言 · 车站随便聊 · 火车站打卡';
+    document.title = '一条发言 · 站前广场 · 火车站打卡';
     $('msgAuthor').textContent = m.author_name || '';
     $('msgTime').textContent = fmtTime(m.created_at);
     if (m.reply_quote) {

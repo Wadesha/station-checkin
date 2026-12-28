@@ -12,8 +12,9 @@
   [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.55; }
   .page { max-width:640px; margin:0 auto; min-height:100vh; padding:14px 14px 34px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
-  .top h1 { font-size:18px; margin:0; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .top h1 { font-size:18px; margin:0; flex:1; min-width:0; }
+  .top
   .top a, .top button { border:1px solid var(--border); background:#fff; color:var(--text); border-radius:8px; padding:5px 11px; font-size:12.5px; text-decoration:none; cursor:pointer; }
   .badge { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:999px; background:var(--accent); color:#fff; font-size:11px; text-align:center; margin-left:5px; vertical-align:1px; }
   .tabs { display:flex; gap:8px; margin-bottom:12px; }
@@ -45,7 +46,7 @@
 <main class="page">
   <div class="top">
     <h1>站内信<span id="unreadBadge" class="badge" hidden>0</span></h1>
-    <div><button type="button" id="readAllBtn">全部标已读</button> <a href="./index.html">回首页</a></div>
+    <div style="display:flex;align-items:center;gap:6px"><button type="button" id="readAllBtn">全部标已读</button> <a href="./index.html">回首页</a></div>
   </div>
   <div id="stateBox" class="card state">正在加载站内信…</div>
   <div id="mainBody" hidden>
@@ -129,7 +130,7 @@
         '<span><b>' + esc(n.actor_name || '有人') + '</b> ' + (n.kind === 'reply' ? '回复了你的发言' : '给你发了私信') + '</span>' +
         '<span>' + esc(n.created_at || '') + '</span></div>' +
         '<div class="body-text">' + esc(n.body || '') + '</div>' + link + '</div>';
-    }).join('') : '<div class="card empty">还没有回复提醒。去「车站随便聊」发言，有人回复时这里会有直达链接。</div>';
+    }).join('') : '<div class="card empty">还没有回复提醒。去「站前广场」发言，有人回复时这里会有直达链接。</div>';
   }
 
   function peers() {

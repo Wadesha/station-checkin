@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<title>站前广场 · 火车站打卡</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#6b7280; --border:#e5e7eb; --accent:#c8372d; --accent-soft:#fdf1f0; --accent-border:#f3c7c3; --blue:#24568c; --blue-soft:#eef5ff; --blue-line:#cfe0f6; --amber:#92510a; --amber-soft:#fff7e8; --amber-border:#eed3a3; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.55; }
+  .page { max-width:680px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; background:#f7f8fa; }
+  @media (min-width:700px) { .page { border-left:1px solid var(--border); border-right:1px solid var(--border); } }
+  .hd { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--border); padding:10px 14px; flex-shrink:0; }
+  .hd-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hd-title { font-size:18px; font-weight:700; margin:0; flex:1; min-width:0; }
+  .hd-acts { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .lk { border:none; background:transparent; color:var(--accent); font-size:13px; font-weight:600; cursor:pointer; padding:4px 2px; text-decoration:none; white-space:nowrap; }
+  .back-btn { border:1px solid var(--border); background:#f7f8fa; color:var(--text); border-radius:8px; padding:4px 10px; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+  .sub { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
+  .notice { margin-top:8px; font-size:12px; color:var(--amber); background:var(--amber-soft); border:1px solid var(--amber-border); border-radius:6px; padding:6px 9px; line-height:1.5; }
+  .flt-bar { margin-top:8px; font-size:12px; color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent-border); border-radius:6px; padding:5px 9px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .flt-clear { border:none; background:transparent; color:var(--accent); font-size:12px; font-weight:600; cursor:pointer; }
+
+  .list { flex:1; padding:10px 16px 18px; }
+  .empty-state { text-align:center; color:var(--muted); font-size:13px; padding:42px 16px; }
+  .fm-item { background:#fff; border:1px solid #eef0f3; border-radius:10px; padding:10px 11px; margin-bottom:9px; }
+  .fm-meta { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
+  .fm-author { font-size:13px; font-weight:600; color:#2b4c7e; }
+  .fm-item.mine .fm-author { color:var(--accent); }
+  .fm-me { font-size:11px; color:var(--accent); }
+  .fm-time { color:#9ca3af; }
+  .fm-quote { margin-top:6px; padding:5px 9px; background:#eef0f4; border-radius:6px; font-size:12px; color:#6b7280; line-height:1.5; }
+  .fm-quote b { color:#4b5563; font-weight:600; }
+  .fm-text { margin-top:5px; font-size:14.5px; line-height:1.6; color:#1f2937; white-space:pre-wrap; word-break:break-word; }
+  .fm-text a, .fm-quote a { color:var(--blue); text-decoration:underline; word-break:break-all; }
+  .fm-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:6px; flex-wrap:nowrap; }
+  .fm-tags { display:flex; flex-wrap:nowrap; gap:4px; min-width:0; flex:1 1 auto; overflow:hidden; }
+  .fm-tag { flex-shrink:0; border:1px solid #dbe4f0; background:#f3f7fd; color:#2b4c7e; border-radius:999px; padding:1px 6px; font-size:10.5px; line-height:1.6; cursor:pointer; white-space:nowrap; }
+  .fm-tag.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .fm-actions { display:inline-flex; align-items:center; gap:2px; flex-wrap:nowrap; flex-shrink:0; white-space:nowrap; justify-content:flex-end; }
+  .fm-act { border:none; background:transparent; color:#8a94a6; font-size:11px; line-height:1.6; padding:1px 2px; cursor:pointer; white-space:nowrap; }
+  .fm-act.active-up { color:var(--accent); font-weight:700; }
+  .fm-act.active-down { color:var(--blue); font-weight:700; }
+  .fm-act:hover { color:var(--accent); }
+  .fm-act.confirm { color:#b91c1c; font-weight:700; }
+  .fm-admin-inline { display:flex; justify-content:flex-end; gap:6px; margin-top:4px; flex-wrap:nowrap; }
+  .fm-admin-inline button { border:none; background:transparent; color:#b91c1c; font-size:11px; padding:1px 2px; cursor:pointer; }
+  .more-btn { display:block; width:100%; border:1px solid var(--border); background:#fff; color:var(--muted); border-radius:8px; padding:9px; font-size:13px; cursor:pointer; margin-top:4px; }
+
+  .input-area { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--border); padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); flex-shrink:0; z-index:10; }
+  .reply-bar { font-size:12px; color:var(--muted); background:#f3f4f6; border-radius:6px; padding:4px 8px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .reply-bar b { color:#2b4c7e; }
+  .reply-x { border:none; background:transparent; color:#9ca3af; font-size:16px; cursor:pointer; padding:0 4px; }
+  .input-row { display:flex; align-items:flex-end; gap:8px; }
+  .textarea { flex:1; min-height:42px; max-height:110px; border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:14px; line-height:1.45; background:#fafbfc; outline:none; font-family:inherit; resize:none; }
+  .send-btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:0 18px; height:42px; font-size:14px; font-weight:600; cursor:pointer; flex-shrink:0; }
+
+  .mask { position:fixed; inset:0; background:rgba(15,20,30,.5); z-index:200; display:flex; align-items:center; justify-content:center; padding:14px; }
+  .dialog { width:100%; max-width:400px; background:#fff; border-radius:14px; padding:16px; box-shadow:0 12px 32px rgba(0,0,0,.22); }
+  .dlg-head { display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:10px; }
+  .dlg-note { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:8px; }
+  .dlg-input { width:100%; box-sizing:border-box; border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit; outline:none; margin-bottom:8px; }
+  .dlg-err { font-size:12.5px; color:#b91c1c; background:var(--accent-soft); border-radius:6px; padding:6px 8px; margin-bottom:8px; }
+  .dlg-row { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; flex-wrap:wrap; }
+  .btn { border:1px solid var(--accent-border); background:var(--accent-soft); color:var(--accent); border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.gray { border-color:var(--border); background:#fff; color:var(--muted); }
+  .btn.confirm { background:#b91c1c; border-color:#b91c1c; color:#fff; }
+
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); max-width:calc(100vw - 32px); background:rgba(29,33,41,.93); color:#fff; font-size:13px; padding:9px 14px; border-radius:10px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:300; text-align:center; line-height:1.5; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="hd">
+    <div class="hd-row">
+      <button type="button" id="backBtn" class="back-btn">‹ 返回</button>
+      <h1 id="boardTitle" class="hd-title">站前广场</h1>
+      <div class="hd-acts">
+        <button type="button" id="checkinBtn" class="lk">打卡</button>
+        <button type="button" id="refreshBtn" class="lk">刷新</button>
+      </div>
+    </div>
+    <div class="sub" id="boardSub">全站共用 · 最新在最前</div>
+    <div id="noticeBar" class="notice" hidden></div>
+    <div id="filterBar" class="flt-bar" hidden><span id="filterText"></span><button type="button" id="filterClearBtn" class="flt-clear">清除筛选</button></div>
+  </div>
+  <div id="listBox" class="list">
+    <div id="msgList"></div>
+    <button type="button" id="moreBtn" class="more-btn" hidden>加载更多</button>
+    <div id="emptyBox" class="empty-state" hidden></div>
+  </div>
+  <div class="input-area">
+    <div id="replyBar" class="reply-bar" hidden><span>回复 <b id="replyName"></b></span><button type="button" id="replyCancelBtn" class="reply-x" aria-label="取消回复">×</button></div>
+    <div class="input-row">
+      <textarea id="msgInput" class="textarea" rows="1" maxlength="500" placeholder="说点什么…（Enter 发送）"></textarea>
+      <button type="button" id="sendBtn" class="send-btn">发送</button>
+    </div>
+  </div>
+</main>
+
+<div id="reportMask" class="mask" hidden>
+  <div class="dialog">
+    <div class="dlg-head"><span>举报这条发言</span><button type="button" id="reportCancelBtn" class="reply-x">×</button></div>
+    <div class="dlg-note" id="reportHint"></div>
+    <textarea id="reportReason" class="dlg-input" rows="2" maxlength="200" placeholder="可选：简要说明原因（最多 200 字）"></textarea>
+    <div class="dlg-row"><button type="button" id="reportSubmitBtn" class="btn">提交举报</button></div>
+  </div>
+</div>
+
+<div id="dmMask" class="mask" hidden>
+  <div class="dialog">
+    <div class="dlg-head"><span>给这位用户发私信</span><button type="button" id="dmCancelBtn" class="reply-x">×</button></div>
+    <div class="dlg-note">对方不会看到你的手机号；可在「站内信」查看回复。</div>
+    <textarea id="dmText" class="dlg-input" rows="2" maxlength="500" placeholder="写点什么…"></textarea>
+    <div class="dlg-row"><button type="button" id="dmSubmitBtn" class="btn">发送私信</button></div>
+  </div>
+</div>
+
+<div id="loginMask" class="mask" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <div class="dlg-head"><span id="lgTitle">登录后继续</span><button type="button" id="lgCloseBtn" class="reply-x">×</button></div>
+    <div class="dlg-note" id="lgHint">填手机号下一步自动判断是登录还是设置。手机号仅作登录凭证，不在发言中展示。</div>
+    <input id="lgPhone" class="dlg-input" type="text" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="off">
+    <input id="lgPin" class="dlg-input" type="password" inputmode="numeric" maxlength="4" placeholder="4 位 PIN" autocomplete="off" hidden>
+    <input id="lgPin2" class="dlg-input" type="password" inputmode="numeric" maxlength="4" placeholder="再输一遍 PIN" autocomplete="off" hidden>
+    <div id="lgErr" class="dlg-err" hidden></div>
+    <div class="dlg-row">
+      <button type="button" id="lgBackBtn" class="btn gray" hidden>返回重填手机号</button>
+      <button type="button" id="lgGoBtn" class="btn primary">下一步</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://bkcfqnhlaviuhdeobxrv.supabase.co';
+  var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
+  var ID_KEY = 'station-grabnick-identities-v1';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function linkifyText(s) {
+    return esc(s).replace(/(https?:\/\/[^\s<>"']+)/gi, function (u) {
+      var m = u.match(/^(.*?)([.,;:!?)\]]*)$/);
+      return '<a href="' + m[1] + '" target="_blank" rel="noopener noreferrer nofollow">' + m[1] + '</a>' + m[2];
+    });
+  }
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) +
+      ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function rpc(fn, payload) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+      body: JSON.stringify(payload || {}), signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json().then(function (j) { clearTimeout(t); return { status: r.status, body: j }; }); })
+      .catch(function (e) { clearTimeout(t); throw e; });
+  }
+
+  // 入口参数与三标签
+  var qp = new URLSearchParams(location.search);
+  var entryS = (qp.get('s') || '').trim();
+  var entryC = (qp.get('c') || '').trim();
+  var entryP = (qp.get('p') || '').trim();
+  var entryLng = qp.get('lng') || '', entryLat = qp.get('lat') || '';
+  var entryTags = [];
+  (entryS ? [entryS, entryC, entryP] : ['站前广场']).forEach(function (t) {
+    t = String(t || '').trim();
+    if (t && entryTags.indexOf(t) < 0) entryTags.push(t);
+  });
+
+  var me = '', secret = '', authed = false, nick = '';
+  var curList = [], isAdmin = false, hasMore = false, loading = false;
+  var filterTag = '', replyToId = null, replyToName = '', confirmDelId = null, confirmAdmin = '';
+  var reportShareId = '', dmShareId = '', afterLogin = null;
+
+  function saveId(p) {
+    var st = { currentUid: '', map: {} };
+    try { st = JSON.parse(localStorage.getItem(ID_KEY) || '{}'); } catch (e) {}
+    st.map = st.map || {};
+    st.currentUid = p.uid;
+    st.map[p.uid] = { uid: p.uid, nickname: p.nickname || '', secret: p.secret || '', authed: !!p.authed, phone: p.phone || '' };
+    try { localStorage.setItem(ID_KEY, JSON.stringify(st)); } catch (e) {}
+    me = p.uid; secret = p.secret || ''; authed = !!p.authed; nick = p.nickname || '';
+  }
+
+  function boot() {
+    $('checkinBtn').hidden = !entryS;
+    $('boardSub').textContent = entryS
+      ? '全站共用 · 最新在最前 · 发言带 ' + entryTags.map(function (t) { return '#' + t; }).join(' ')
+      : '全站共用 · 最新在最前';
+    $('msgInput').placeholder = '说点什么…将带 ' + entryTags.map(function (t) { return '#' + t; }).join(' ');
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem(ID_KEY) || '{}'); } catch (e) {}
+    var p = st.map && st.map[st.currentUid] ? st.map[st.currentUid] : {};
+    rpc('api_ensure_profile', { p_user_key: p.uid || '', p_secret: p.secret || '' }).then(function (res) {
+      var b = res.body || {};
+      if (res.status === 200 && b.ok) {
+        var isAut = !!(b.login_code_set && b.pin_set) || !!p.authed;
+        saveId({ uid: b.user_key, secret: b.secret || p.secret || '', nickname: b.nickname || '', authed: isAut, phone: p.phone || '' });
+      }
+      loadList(false);
+    }).catch(function () { loadList(false); });
+  }
+
+  function loadList(append) {
+    if (loading) return Promise.resolve();
+    loading = true;
+    if (!append) { hasMore = false; }
+    $('moreBtn').disabled = true;
+    $('moreBtn').textContent = '加载中…';
+    var offset = append ? curList.length : 0;
+    return rpc('api_forum_list', {
+      p_limit: 10, p_offset: offset, p_sort: 'new', p_user_key: me, p_secret: secret
+    }).then(function (res) {
+      loading = false; $('moreBtn').disabled = false; $('moreBtn').textContent = '加载更多';
+      if (res.status === 404) {
+        $('noticeBar').hidden = false;
+        $('noticeBar').textContent = '站前广场接口未就绪（云端补丁未生效）。请联系开发者处理后再刷新。';
+        if (!append) { curList = []; renderList(); }
+        return false;
+      }
+      var b = res.body || {};
+      if (res.status === 200 && b.ok && Array.isArray(b.items)) {
+        $('noticeBar').hidden = true;
+        isAdmin = !!b.admin; hasMore = !!b.has_more;
+        if (append) {
+          var seen = {}; curList.forEach(function (x) { seen[x.id] = true; });
+          b.items.forEach(function (x) { if (!seen[x.id]) { seen[x.id] = true; curList.push(x); } });
+        } else {
+          curList = b.items.slice();
+          filterTag = ''; renderFilterBar();
+        }
+        renderList();
+        return true;
+      }
+      $('noticeBar').hidden = false;
+      $('noticeBar').textContent = '加载失败：' + (b.message || '请稍后刷新重试');
+      return false;
+    }).catch(function () {
+      loading = false; $('moreBtn').disabled = false; $('moreBtn').textContent = '加载更多';
+      $('noticeBar').hidden = false;
+      $('noticeBar').textContent = '网络连接异常，请检查网络后点「刷新」。';
+      return false;
+    });
+  }
+
+  function renderFilterBar() {
+    $('filterBar').hidden = !filterTag;
+    if (filterTag) $('filterText').textContent = '正在筛选 #' + filterTag + '（' + curList.filter(function (m) { return (m.tags || []).indexOf(filterTag) >= 0; }).length + ' 条）';
+  }
+
+  function renderList() {
+    var tag = filterTag || '';
+    var items = tag ? curList.filter(function (m) { return (m.tags || []).indexOf(tag) >= 0; }) : curList;
+    renderFilterBar();
+    $('emptyBox').hidden = items.length > 0 || !$('noticeBar').hidden;
+    if (!items.length && $('noticeBar').hidden) $('emptyBox').textContent = tag ? '这个标签下暂无发言。' : '还没有发言，来说第一句。';
+    var html = '';
+    items.forEach(function (m, i) {
+      var tagsHtml = '<div class="fm-tags">' + (m.tags || []).map(function (t) {
+        return '<button type="button" class="fm-tag' + (tag === t ? ' active' : '') + '" data-tag="' + esc(t) + '">#' + esc(t) + '</button>';
+      }).join('') + '</div>';
+      var acts = '<span class="fm-actions">' +
+        '<button type="button" class="fm-act' + (Number(m.my_vote) === 1 ? ' active-up' : '') + '" data-vote="1" data-vid="' + esc(m.id) + '">顶 ' + (m.ups || 0) + '</button>' +
+        '<button type="button" class="fm-act' + (Number(m.my_vote) === -1 ? ' active-down' : '') + '" data-vote="-1" data-vid="' + esc(m.id) + '">踩 ' + (m.downs || 0) + '</button>' +
+        '<button type="button" class="fm-act" data-ridx="' + i + '">回复</button>' +
+        '<button type="button" class="fm-act" data-share="' + esc(m.share_id) + '" data-text="' + esc(m.body || '') + '" data-author="' + esc(m.author_name || '') + '">分享</button>' +
+        '<button type="button" class="fm-act" data-report="' + esc(m.share_id) + '">举报</button>' +
+        (!m.mine ? '<button type="button" class="fm-act" data-dm="' + esc(m.share_id) + '">私信</button>' : '') +
+        (m.mine ? '<button type="button" class="fm-act' + (confirmDelId === m.id ? ' confirm' : '') + '" data-del-id="' + esc(m.id) + '">' + (confirmDelId === m.id ? '确认删除' : '删除') + '</button>' : '') +
+        '</span>';
+      var adminActs = isAdmin
+        ? '<div class="fm-admin-inline">' +
+          '<button type="button" data-aact="del" data-aid="' + esc(m.id) + '" data-auid="' + esc(m.uid || '') + '">' + (confirmAdmin === 'del:' + m.id ? '确认删帖' : '删帖') + '</button>' +
+          (m.uid ? '<button type="button" data-aact="deluser" data-aid="' + esc(m.id) + '" data-auid="' + esc(m.uid) + '">' + (confirmAdmin === 'deluser:' + m.uid ? '确认删全部' : '删此人全部') + '</button>' : '') +
+          (m.uid ? '<button type="button" data-aact="ban" data-aid="' + esc(m.id) + '" data-auid="' + esc(m.uid) + '">' + (confirmAdmin === 'ban:' + m.uid ? '确认禁言' : '禁言') + '</button>' : '') +
+          '</div>'
+        : '';
+      html += '<div class="fm-item' + (m.mine ? ' mine' : '') + '" data-mid="' + esc(m.id) + '">' +
+        '<div class="fm-meta"><span class="fm-author">' + esc(m.author_name || '') + '</span>' +
+          (m.mine ? '<span class="fm-me">我</span>' : '') +
+          '<span class="fm-time">' + esc(fmtTime(m.created_at)) + '</span></div>' +
+        (m.reply_quote ? '<div class="fm-quote"><b>@' + esc(m.reply_to_author || '') + '</b>：' + linkifyText(m.reply_quote) + '</div>' : '') +
+        '<div class="fm-text">' + linkifyText(m.body || '') + '</div>' +
+        '<div class="fm-foot">' + tagsHtml + acts + '</div>' + adminActs +
+        '</div>';
+    });
+    $('msgList').innerHTML = html;
+    $('moreBtn').hidden = !(hasMore && !tag);
+  }
+
+  // ---------- 登录（精简弹窗：手机号 → PIN） ----------
+  function lgErr(t) { var e = $('lgErr'); e.textContent = t || ''; e.hidden = !t; }
+  function weakPin(pin, phone) {
+    if (!/^\d{4}$/.test(pin)) return 'PIN 需为 4 位数字';
+    if (/^(\d)\1{3}$/.test(pin)) return 'PIN 不能是 4 个相同数字';
+    if (pin === '1234' || pin === '4321') return 'PIN 不能是顺子';
+    if (phone && pin === phone.slice(-4)) return 'PIN 不能和手机号尾号 4 位相同';
+    return '';
+  }
+  function requireLogin(fn, title) {
+    if (authed) { fn(); return; }
+    afterLogin = fn;
+    openLogin(title || '登录后继续');
+  }
+  function openLogin(title) {
+    $('lgTitle').textContent = title || '登录后继续';
+    $('lgPhone').value = ''; $('lgPin').value = ''; $('lgPin2').value = '';
+    $('lgPin').hidden = true; $('lgPin2').hidden = true; $('lgBackBtn').hidden = true;
+    $('lgGoBtn').textContent = '下一步';
+    lgErr('');
+    $('loginMask').hidden = false;
+    setTimeout(function () { try { $('lgPhone').focus(); } catch (e) {} }, 30);
+  }
+  function closeLogin() { $('loginMask').hidden = true; afterLogin = null; }
+
+  $('lgGoBtn').addEventListener('click', function () {
+    var phone = ($('lgPhone').value || '').trim();
+    if ($('lgPin').hidden) {
+      if (!/^1\d{10}$/.test(phone)) { lgErr('请填写 1 开头的 11 位手机号'); return; }
+      lgErr(''); $('lgGoBtn').disabled = true; $('lgGoBtn').textContent = '查询中…';
+      rpc('api_phone_status', { p_code: phone }).then(function (res) {
+        $('lgGoBtn').disabled = false; $('lgGoBtn').textContent = '登录';
+        var b = res.body || {};
+        if (b.code === 'too_many') { lgErr('查询太频繁，请约 1 分钟后再试'); return; }
+        var exists = (res.status === 200 && b.ok) ? !!b.exists : false;
+        $('lgPin').dataset.mode = exists ? 'login' : 'signup';
+        $('lgPin').hidden = false; $('lgPin2').hidden = exists;
+        $('lgBackBtn').hidden = false;
+        $('lgTitle').textContent = exists ? '输入 PIN 登录' : '新手机号：设置 PIN';
+        $('lgGoBtn').textContent = exists ? '登录' : '设置并登录';
+        setTimeout(function () { try { $('lgPin').focus(); } catch (e) {} }, 30);
+      }).catch(function () {
+        $('lgGoBtn').disabled = false; $('lgGoBtn').textContent = '下一步';
+        lgErr('网络连接异常，请稍后重试');
+      });
+      return;
+    }
+    var pin = ($('lgPin').value || '').trim(), pin2 = ($('lgPin2').value || '').trim();
+    var mode = $('lgPin').dataset.mode || 'login';
+    if (mode === 'signup') {
+      var w = weakPin(pin, phone) || (pin !== pin2 ? '两遍 PIN 不一样' : '');
+      if (w) { lgErr(w); return; }
+      $('lgGoBtn').disabled = true;
+      rpc('api_set_credentials', { p_user_key: me, p_secret: secret, p_code: phone, p_pin: pin }).then(function (res) {
+        $('lgGoBtn').disabled = false;
+        var b = res.body || {};
+        if (res.status === 200 && b.ok) {
+          saveId({ uid: me, secret: secret, nickname: nick, authed: true, phone: phone });
+          $('loginMask').hidden = true;
+          var fn = afterLogin; afterLogin = null;
+          toast('已设置并登录');
+          loadList(false).then(function () { if (fn) fn(); });
+        } else lgErr(b.message || '设置失败，请重试');
+      }).catch(function () { $('lgGoBtn').disabled = false; lgErr('网络异常，请重试'); });
+      return;
+    }
+    if (!/^\d{4}$/.test(pin)) { lgErr('请填写 4 位 PIN'); return; }
+    $('lgGoBtn').disabled = true;
+    rpc('api_login_with_code_pin', { p_code: phone, p_pin: pin }).then(function (res) {
+      $('lgGoBtn').disabled = false;
+      var b = res.body || {};
+      if (res.status === 200 && b.ok) {
+        saveId({ uid: b.user_key, secret: b.secret, nickname: b.nickname || '', authed: true, phone: phone });
+        $('loginMask').hidden = true;
+        var fn2 = afterLogin; afterLogin = null;
+        toast('已登录');
+        loadList(false).then(function () { if (fn2) fn2(); });
+      } else lgErr(b.message || '手机号或 PIN 不正确');
+    }).catch(function () { $('lgGoBtn').disabled = false; lgErr('网络异常，请重试'); });
+  });
+  $('lgCloseBtn').addEventListener('click', closeLogin);
+  $('lgBackBtn').addEventListener('click', function () {
+    $('lgPin').hidden = true; $('lgPin2').hidden = true; $('lgBackBtn').hidden = true;
+    $('lgGoBtn').textContent = '下一步'; $('lgTitle').textContent = '登录后继续'; lgErr('');
+  });
+
+  // ---------- 发言与互动 ----------
+  function sendMessage() {
+    var text = ($('msgInput').value || '').trim();
+    if (!text) { try { $('msgInput').focus(); } catch (e) {} return; }
+    requireLogin(function () {
+      var btn = $('sendBtn'); btn.disabled = true; btn.textContent = '发送中';
+      rpc('api_forum_post', {
+        p_user_key: me, p_secret: secret, p_body: text, p_tags: entryTags,
+        p_reply_to_id: replyToId || null
+      }).then(function (res) {
+        btn.disabled = false; btn.textContent = '发送';
+        var b = res.body || {};
+        if (res.status === 200 && b.ok && b.item) {
+          curList.unshift(b.item);
+          $('msgInput').value = '';
+          clearReply();
+          filterTag = ''; renderFilterBar();
+          renderList();
+          window.scrollTo(0, 0);
+        } else if (b.code === 'need_login') {
+          authed = false;
+          afterLogin = sendMessage;
+          openLogin('登录后才能发言');
+        } else toast(b.message || '发言失败');
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = '发送';
+        toast('网络异常，发言未发送');
+      });
+    }, '登录后才能发言');
+  }
+
+  function clearReply() { replyToId = null; replyToName = ''; $('replyBar').hidden = true; }
+
+  function shareMsg(sid, text, author) {
+    var url = (location.origin || '') + location.pathname.replace(/board\.html$/, 'share_msg.html') + '?m=' + encodeURIComponent(sid);
+    if (url.indexOf('http') !== 0) url = 'share_msg.html?m=' + encodeURIComponent(sid);
+    var body = (text || '') + '\n—— ' + (author || '') + ' · 站前广场';
+    var full = body + '\n' + url;
+    function copyIt() {
+      var p = (navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard.writeText(full) : Promise.reject();
+      p.then(function () { toast('已复制这条发言的分享链接'); })
+        .catch(function () { toast('分享链接：' + url); });
+    }
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    if (mobile && navigator.share && navigator.canShare && navigator.canShare({ url: url })) {
+      navigator.share({ title: '站前广场 · 一条发言', text: body, url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copyIt(); });
+    } else copyIt();
+  }
+
+  $('msgList').addEventListener('click', function (e) {
+    var vb = e.target.closest('button[data-vote]');
+    if (vb) {
+      requireLogin(function () {
+        rpc('api_forum_vote', { p_user_key: me, p_secret: secret, p_id: Number(vb.getAttribute('data-vid')), p_vote: Number(vb.getAttribute('data-vote')) })
+          .then(function (res) {
+            var b = res.body || {};
+            if (res.status === 200 && b.ok) {
+              var vid = Number(vb.getAttribute('data-vid'));
+              curList.forEach(function (m) { if (Number(m.id) === vid) { m.ups = b.ups; m.downs = b.downs; m.my_vote = b.my_vote; } });
+              renderList();
+            } else toast(b.message || '投票失败');
+          }).catch(function () { toast('网络异常'); });
+      }, '登录后才能顶踩');
+      return;
+    }
+    var tb = e.target.closest('button[data-tag]');
+    if (tb) {
+      var t = tb.getAttribute('data-tag');
+      filterTag = (filterTag === t) ? '' : t;
+      renderList(); return;
+    }
+    var sb = e.target.closest('button[data-share]');
+    if (sb) { shareMsg(sb.getAttribute('data-share'), sb.getAttribute('data-text'), sb.getAttribute('data-author')); return; }
+    var rb = e.target.closest('button[data-report]');
+    if (rb) {
+      reportShareId = rb.getAttribute('data-report');
+      $('reportReason').value = '';
+      $('reportHint').textContent = '编号 ' + reportShareId + ' · 提交后由管理员处理';
+      $('reportMask').hidden = false; return;
+    }
+    var dmb = e.target.closest('button[data-dm]');
+    if (dmb) {
+      requireLogin(function () {
+        dmShareId = dmb.getAttribute('data-dm');
+        $('dmText').value = ''; $('dmMask').hidden = false;
+      }, '登录后才能发私信');
+      return;
+    }
+    var db = e.target.closest('button[data-del-id]');
+    if (db) {
+      var did = Number(db.getAttribute('data-del-id'));
+      if (confirmDelId !== did) { confirmDelId = did; renderList(); return; }
+      confirmDelId = null;
+      rpc('api_forum_delete', { p_user_key: me, p_secret: secret, p_id: did }).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) {
+          curList = curList.filter(function (m) { return Number(m.id) !== did; });
+          renderList(); toast('已删除，分享链接已失效');
+        } else toast((res.body && res.body.message) || '删除失败');
+      }).catch(function () { toast('网络异常'); });
+      return;
+    }
+    var ab = e.target.closest('button[data-aact]');
+    if (ab) {
+      var act = ab.getAttribute('data-aact'), aid = ab.getAttribute('data-aid'), auid = ab.getAttribute('data-auid') || '';
+      var key = act === 'del' ? 'del:' + aid : act + ':' + auid;
+      if (confirmAdmin !== key) { confirmAdmin = key; renderList(); return; }
+      confirmAdmin = '';
+      var fn = act === 'del' ? 'api_forum_admin_delete' : act === 'deluser' ? 'api_forum_admin_delete_user' : 'api_forum_admin_ban';
+      var payload = { p_user_key: me, p_secret: secret };
+      if (act === 'del') payload.p_id = Number(aid);
+      else { payload.p_target_user_key = auid; if (act === 'ban') payload.p_ban = true; }
+      rpc(fn, payload).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) {
+          toast(act === 'ban' ? '已禁言 ' + auid : '已处理');
+          loadList(false);
+        } else toast((res.body && res.body.message) || '操作失败');
+      }).catch(function () { toast('网络异常'); });
+      return;
+    }
+    var rr = e.target.closest('button[data-ridx]');
+    if (rr) {
+      var items = filterTag ? curList.filter(function (m) { return (m.tags || []).indexOf(filterTag) >= 0; }) : curList;
+      var m = items[Number(rr.getAttribute('data-ridx'))];
+      if (!m) return;
+      replyToId = m.id; replyToName = m.author_name || '';
+      $('replyName').textContent = '@' + replyToName + '：' + String(m.body || '').slice(0, 24);
+      $('replyBar').hidden = false;
+      try { $('msgInput').focus(); } catch (err) {}
+    }
+  });
+
+  // 提交举报 / 私信
+  $('reportSubmitBtn').addEventListener('click', function () {
+    requireLogin(function () {
+      var sid = reportShareId;
+      rpc('api_forum_report', { p_user_key: me, p_secret: secret, p_share_id: sid, p_reason: ($('reportReason').value || '').trim() })
+        .then(function (res) {
+          if (res.status === 200 && res.body && res.body.ok) {
+            $('reportMask').hidden = true;
+            toast(res.body.message || '已提交举报');
+          } else toast((res.body && res.body.message) || '举报失败');
+        }).catch(function () { toast('网络异常'); });
+    }, '登录后才能举报');
+  });
+  $('reportCancelBtn').addEventListener('click', function () { $('reportMask').hidden = true; });
+  $('dmSubmitBtn').addEventListener('click', function () {
+    var body = ($('dmText').value || '').trim();
+    if (!body) { toast('先写内容'); return; }
+    rpc('api_forum_dm_send', { p_user_key: me, p_secret: secret, p_body: body, p_target_share_id: dmShareId, p_to_key: '' })
+      .then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) { $('dmMask').hidden = true; toast('私信已发送'); }
+        else toast((res.body && res.body.message) || '发送失败');
+      }).catch(function () { toast('网络异常'); });
+  });
+  $('dmCancelBtn').addEventListener('click', function () { $('dmMask').hidden = true; });
+
+  $('filterClearBtn').addEventListener('click', function () { filterTag = ''; renderList(); });
+  $('moreBtn').addEventListener('click', function () { loadList(true); });
+  $('refreshBtn').addEventListener('click', function () {
+    loadList(false).then(function (ok) { if (ok) toast('已刷新'); });
+  });
+  $('sendBtn').addEventListener('click', sendMessage);
+  $('msgInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  $('replyCancelBtn').addEventListener('click', clearReply);
+  $('checkinBtn').addEventListener('click', function () {
+    if (!entryS) { location.href = './index.html'; return; }
+    location.href = './index.html?goCheckin=' + encodeURIComponent(entryS) +
+      '&gc=' + encodeURIComponent(entryC) + '&glng=' + encodeURIComponent(entryLng) + '&glat=' + encodeURIComponent(entryLat);
+  });
+  $('backBtn').addEventListener('click', function () {
+    if (history.length > 1 && document.referrer) history.back();
+    else location.href = './index.html';
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
