@@ -661,13 +661,6 @@
         <span id="boardFilterText"></span>
         <button type="button" id="boardFilterClear" class="fp-filter-clear">清除筛选</button>
       </div>
-      <div id="boardViewBar" class="fp-view-bar" hidden>
-        <button type="button" id="boardOnlyMineBtn" class="fp-view-chip">只看我发的</button>
-        <button type="button" id="boardSortBtn" class="fp-view-chip">最新</button>
-        <button type="button" id="boardExportMineBtn" class="fp-view-chip">导出我的</button>
-        <button type="button" id="boardDelMyAllBtn" class="fp-view-chip">删我全部</button>
-        <a href="./inbox.html" class="fp-view-chip inbox-link">站内信<span id="boardInboxBadge" class="fp-inbox-badge" hidden></span></a>
-      </div>
     </div>
     <div id="forumScrollBody" class="fp-body">
       <div id="forumMsgList"></div>
@@ -1972,7 +1965,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
         p_reply_to_id: null
       }, 6000).then(function (res) {
         if (res.status === 200 && res.body && res.body.ok && res.body.item) {
-          boardStore.messages.unshift(res.body.item);
+          cloudBoardItems.unshift(res.body.item);
           toast('已同步发到「车站随便聊」');
         } else toast((res.body && res.body.message) || '同步发言失败');
       }).catch(function () { toast('网络连接异常，同步发言未成功'); });
@@ -2948,7 +2941,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   document.getElementById('topAvatarBtn').addEventListener('click', function () { window.location.href = './profile.html'; });
   function setInboxBadges(n) {
     var txt = n > 99 ? '99+' : String(n), show = n > 0;
-    ['inboxFabBadge', 'npInboxBadge', 'boardInboxBadge'].forEach(function (id) {
+    ['inboxFabBadge', 'npInboxBadge'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) { el.hidden = !show; el.textContent = txt; }
     });
@@ -2964,8 +2957,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   document.getElementById('inboxFabBtn').addEventListener('click', function () { window.location.href = './inbox.html'; });
   document.getElementById('npInboxBtn').addEventListener('click', function () { window.location.href = './inbox.html'; });
   window.addEventListener('focus', function () { refreshFabInbox(); });
-  setInterval(function () { if (!document.hidden) refreshFabInbox(); }, 20000);
-  setTimeout(function () { refreshFabInbox(); }, 1200);
+  setTimeout(function () { refreshFabInbox(); }, 1800);
   document.getElementById('npAvatarBtn').addEventListener('click', function () { window.location.href = './profile.html'; });
   // 长按钮「开始寻找附近的火车站」：请求实时定位 → 成功按当前位置列同城车站（带距离）；失败/未授权 → 网络定位城市弹窗
   function startFindNearby() {
@@ -3298,42 +3290,34 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     });
   })();
 
+  var cloudBoardItems = [];
+
   function getAllBoardMessages() {
-    var list = (boardStore.messages || []).slice();
     if (boardState.cloudReady) {
-      return list.sort(function (a, b) {
-        if (boardState.sort === 'hot') {
-          var sa = Number(a.ups || 0) - Number(a.downs || 0), sb = Number(b.ups || 0) - Number(b.downs || 0);
-          if (sa !== sb) return sb - sa;
-        }
+      return cloudBoardItems.slice().sort(function (a, b) {
         var ta = String(a.created_at || ''), tb = String(b.created_at || '');
         if (ta !== tb) return tb.localeCompare(ta);
         return Number(b.id || 0) - Number(a.id || 0);
       });
     }
     var seedSorted = BOARD_SEED.slice().sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
-    return list.reverse().concat(seedSorted);
+    return (boardStore.messages || []).slice().reverse().concat(seedSorted);
   }
 
   function pullForumMessages(append) {
-    boardState.limit = append ? (boardState.limit + 50) : 50;
+    boardState.limit = append ? (boardState.limit + 10) : 10;
     boardState.hasMore = false;
     return sbRpc('api_forum_list', {
-      p_limit: boardState.limit, p_offset: 0, p_sort: boardState.sort,
+      p_limit: boardState.limit, p_offset: 0, p_sort: 'new',
       p_user_key: curUid(), p_secret: curSecret()
     }, 6000).then(function (res) {
       if (res.status === 200 && res.body && res.body.ok && Array.isArray(res.body.items)) {
         boardState.cloudReady = true;
         boardState.isAdmin = !!res.body.admin;
         boardState.hasMore = !!res.body.has_more;
-        boardStore.messages = res.body.items.slice();
+        cloudBoardItems = res.body.items.slice();
+        boardStore.messages = cloudBoardItems.slice();
         if (!document.getElementById('forumModal').hidden) { renderBoard(); if (!append) scrollBoardTop(); }
-        if (isAuthed()) {
-          sbRpc('api_forum_inbox', { p_user_key: curUid(), p_secret: curSecret() }, 5000).then(function (r) {
-            var n = (r.status === 200 && r.body && r.body.ok) ? Number(r.body.unread || 0) : 0;
-            setInboxBadges(n);
-          }).catch(function () {});
-        }
         return true;
       }
       boardState.cloudReady = false;
@@ -3370,6 +3354,8 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     boardState.checkinConfirmAt = 0;
     boardState.reportShareId = '';
     boardState.dmTargetShare = '';
+    boardState.sort = 'new';
+    cloudBoardItems = [];
     document.getElementById('reportSheet').hidden = true;
     document.getElementById('dmSheet').hidden = true;
     boardState.cloudReady = false;
@@ -3427,15 +3413,6 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     document.getElementById('adminBanBtn').textContent = auBan ? '确认禁言' : '禁言';
     document.getElementById('adminUnbanBtn').classList.toggle('confirm', auUnban);
     document.getElementById('adminUnbanBtn').textContent = auUnban ? '确认解禁' : '解禁';
-    document.getElementById('boardViewBar').hidden = !boardState.cloudReady;
-    document.getElementById('boardOnlyMineBtn').classList.toggle('active', boardState.onlyMine);
-    document.getElementById('boardSortBtn').textContent = boardState.sort === 'hot' ? '最热' : '最新';
-    document.getElementById('boardSortBtn').classList.toggle('active', boardState.sort === 'hot');
-    var authed = isAuthed();
-    document.getElementById('boardExportMineBtn').hidden = !authed;
-    document.getElementById('boardDelMyAllBtn').hidden = !authed;
-    document.getElementById('boardDelMyAllBtn').classList.toggle('active', boardState.adminConfirm === 'delmyall');
-    document.getElementById('boardDelMyAllBtn').textContent = boardState.adminConfirm === 'delmyall' ? '确认删我全部' : '删我全部';
 
     var all = getAllBoardMessages();
     var tag = boardState.filterTag || '';
@@ -3528,7 +3505,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
         }, 6000).then(function (res) {
           btn.disabled = false; btn.textContent = '发送';
           if (res.status === 200 && res.body && res.body.ok && res.body.item) {
-            boardStore.messages.unshift(res.body.item);
+            cloudBoardItems.unshift(res.body.item);
             input.value = '';
             clearBoardReply();
             boardState.filterTag = '';
@@ -3690,50 +3667,6 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     pullForumMessages().then(function (ok) { toast(ok ? '已刷新公共流' : '云端公共流未连接，当前内容只保存在本机'); });
   });
   document.getElementById('boardMoreBtn').addEventListener('click', function () { pullForumMessages(true); });
-  document.getElementById('boardOnlyMineBtn').addEventListener('click', function () {
-    boardState.onlyMine = !boardState.onlyMine;
-    boardState.filterTag = '';
-    renderBoard();
-    scrollBoardTop();
-  });
-  document.getElementById('boardSortBtn').addEventListener('click', function () {
-    boardState.sort = boardState.sort === 'hot' ? 'new' : 'hot';
-    pullForumMessages();
-  });
-  document.getElementById('boardExportMineBtn').addEventListener('click', function () {
-    sbRpc('api_forum_export_my', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
-      if (!(res.status === 200 && res.body && res.body.ok && Array.isArray(res.body.items))) {
-        toast((res.body && res.body.message) || '导出失败'); return;
-      }
-      var lines = res.body.items.map(function (m) {
-        return '[' + (m.created_at || '') + '] ' + (m.body || '') +
-          '\n标签：' + (m.tags || []).map(function (t) { return '#' + t; }).join(' ') +
-          '  编号：' + (m.share_id || '') + (m.deleted ? '  (已删除)' : '') + '\n';
-      });
-      var blob = new Blob(['我在「车站随便聊」的发言\n\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = '我的发言-' + new Date().toISOString().slice(0, 10) + '.txt';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      toast('已导出 ' + res.body.items.length + ' 条发言');
-    }).catch(function () { toast('网络连接异常，导出未完成'); });
-  });
-  document.getElementById('boardDelMyAllBtn').addEventListener('click', function () {
-    if (boardState.adminConfirm !== 'delmyall') {
-      boardState.adminConfirm = 'delmyall';
-      renderBoard();
-      return;
-    }
-    boardState.adminConfirm = '';
-    renderBoard();
-    sbRpc('api_forum_delete_my_all', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
-      if (res.status === 200 && res.body && res.body.ok) {
-        toast('已删除你全部 ' + (res.body.count || 0) + ' 条发言，对应分享链接已失效');
-        pullForumMessages();
-      } else toast((res.body && res.body.message) || '删除失败');
-    }).catch(function () { toast('网络连接异常，删除未完成'); });
-  });
   document.getElementById('boardAdminBtn').addEventListener('click', function () {
     var p = document.getElementById('boardAdminPanel');
     p.hidden = !p.hidden;
@@ -3761,11 +3694,11 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
         p_user_key: curUid(), p_secret: curSecret(), p_id: vid, p_vote: vv
       }, 6000).then(function (res) {
         if (res.status === 200 && res.body && res.body.ok) {
-          for (var k = 0; k < boardStore.messages.length; k++) {
-            if (Number(boardStore.messages[k].id) === vid) {
-              boardStore.messages[k].ups = res.body.ups;
-              boardStore.messages[k].downs = res.body.downs;
-              boardStore.messages[k].my_vote = res.body.my_vote;
+          for (var k = 0; k < cloudBoardItems.length; k++) {
+            if (Number(cloudBoardItems[k].id) === vid) {
+              cloudBoardItems[k].ups = res.body.ups;
+              cloudBoardItems[k].downs = res.body.downs;
+              cloudBoardItems[k].my_vote = res.body.my_vote;
               break;
             }
           }
@@ -3827,7 +3760,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       boardState.confirmDelId = null;
       sbRpc('api_forum_delete', { p_user_key: curUid(), p_secret: curSecret(), p_id: did }, 6000).then(function (res) {
         if (res.status === 200 && res.body && res.body.ok) {
-          boardStore.messages = boardStore.messages.filter(function (m) { return Number(m.id) !== did; });
+          cloudBoardItems = cloudBoardItems.filter(function (m) { return Number(m.id) !== did; });
           boardState.filterTag = '';
           renderBoard();
           scrollBoardTop();
