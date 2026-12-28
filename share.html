@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>我的打卡与全站首达荣誉 · 火车站打卡</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
+    --border: #e5e7eb; --accent: #c8372d; --accent-soft: #fdf1f0; --accent-border: #f3c7c3;
+    --green: #167247; --green-soft: #ebf6f0; --green-border: #c9e7d6;
+    --blue: #24568c; --blue-soft: #eef5ff; --blue-line: #cfe0f6;
+    --gold: #8a5a00; --gold-soft: #fff6df; --gold-line: #ecd49a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  .page { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 16px 14px 36px; }
+  @media (min-width: 520px) { .page { margin: 20px auto; border-radius: 20px; box-shadow: 0 8px 28px rgba(20,25,35,0.08); background: var(--bg); padding: 22px 20px 32px; } }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .brand { font-size: 13px; color: var(--muted); }
+  .brand b { color: var(--accent); }
+  .go-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 14px; margin-bottom: 12px; }
+  .hero { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--green-border); font-size: 20px; font-weight: 700; }
+  .hero-main { min-width: 0; flex: 1; }
+  .hero-nick { font-size: 18px; font-weight: 700; word-break: break-word; line-height: 1.35; }
+  .hero-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 11px 4px; text-align: center; }
+  .stats.cols2 { grid-template-columns: repeat(2, 1fr); }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat b { display: block; font-size: 22px; line-height: 1.2; }
+  .stat b.red { color: var(--accent); }
+  .stat span { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .card h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; font-size: 12.5px; background: #f7f8fa; border: 1px solid var(--border); color: var(--text); line-height: 1.5; }
+  .chip .cnt { color: var(--muted); font-size: 11.5px; }
+  .chip.honor { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .chip.honor .cnt { color: var(--accent); }
+  .honor-list .chip { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .cta { display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; border-radius: 24px; padding: 12px 16px; box-shadow: 0 8px 22px rgba(200,55,45,0.28); margin-top: 4px; }
+  .cta:active { opacity: 0.9; }
+  .cta-sub { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+  .state { text-align: center; padding: 44px 14px; color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+  .state .big { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .state a { display: inline-block; margin-top: 14px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 8px 16px; text-decoration: none; font-size: 13px; }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top-bar">
+    <span class="brand"><b>火车站打卡</b> · 点亮你到过的每一座站</span>
+    <a class="go-btn" href="./index.html">我也去打卡</a>
+  </div>
+
+  <div id="stateBox" class="card state">
+    <div><span class="spin"></span>正在打开分享…</div>
+  </div>
+
+  <div id="shareBody" hidden>
+    <section class="card hero">
+      <div class="avatar" id="heroAvatar" aria-hidden="true">站</div>
+      <div class="hero-main">
+        <div class="hero-nick" id="heroNick">一位打卡旅行者</div>
+        <div class="hero-sub" id="heroSub"></div>
+      </div>
+    </section>
+
+    <section class="card stats" id="statsBox">
+      <div class="stat"><b id="stStations">0</b><span>点亮的车站</span></div>
+      <div class="stat"><b id="stTimes">0</b><span>累计打卡次数</span></div>
+      <div class="stat" id="stHonorWrap"><b class="red" id="stHonors">0</b><span>全站首达荣誉</span></div>
+    </section>
+
+    <section class="card" id="stationsCard">
+      <h2>打卡过的车站 <small id="stationsCount"></small></h2>
+      <div class="chip-wrap" id="stationsList"></div>
+      <div class="note" id="stationsNote" hidden>对方选择不公开具体站名，只展示总数。</div>
+    </section>
+
+    <section class="card" id="honorsCard" hidden>
+      <h2>全站首达荣誉 <small id="honorsCount"></small></h2>
+      <div class="chip-wrap honor-list" id="honorsList"></div>
+      <div class="note" style="margin-top:8px">全站首达：每座站第一位在 2 公里内现场打卡的人，永久归其所有。</div>
+    </section>
+
+    <a class="cta" href="./index.html">我也去点亮我的火车站 →</a>
+    <div class="cta-sub" id="shareFoot"></div>
+  </div>
+</main>
+<script>
+(function () {
+  var SB_URL = 'https://bkcfqnhlaviuhdeobxrv.supabase.co';
+  var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function $(id) { return document.getElementById(id); }
+  function rpc(fn, payload) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+      body: JSON.stringify(payload || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json().then(function (j) { clearTimeout(t); return { status: r.status, body: j }; }); });
+  }
+  function showState(html) {
+    $('shareBody').hidden = true;
+    var box = $('stateBox');
+    box.hidden = false;
+    box.innerHTML = html;
+  }
+  function showNotFound(msg) {
+    showState('<div class="big">' + esc(msg || '分享链接不存在，或已被主人关闭') + '</div>' +
+      '<div>可以请对方重新生成一个分享链接。</div>' +
+      '<a href="./index.html">去「火车站打卡」看看</a>');
+  }
+
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('u') || ''; } catch (e) {}
+  if (!id) { showNotFound('缺少分享编号'); return; }
+
+  rpc('api_share_get', { p_id: id }).then(function (res) {
+    if (!(res.status === 200 && res.body && res.body.ok)) {
+      showNotFound((res.body && res.body.message) || '分享链接不存在，或已被主人关闭');
+      return;
+    }
+    var d = res.body;
+    var nick = String(d.nickname || '').trim();
+    var showHonors = d.show_honors !== false;
+    var showStations = d.show_stations === true;
+    var nSt = Number(d.station_count) || 0;
+    var nCk = Number(d.checkin_count) || 0;
+    var nHon = showHonors ? (Number(d.honor_count) || 0) : 0;
+    var stations = showStations && Array.isArray(d.stations) ? d.stations : [];
+    var honors = showHonors && Array.isArray(d.honors) ? d.honors : [];
+
+    document.title = (nick || '一位打卡旅行者') + ' 的打卡与全站首达荣誉 · 火车站打卡';
+    $('heroNick').textContent = nick || '一位打卡旅行者';
+    $('heroAvatar').textContent = nick ? nick.slice(0, 1) : '站';
+    $('heroSub').textContent = '点亮了 ' + nSt + ' 座火车站' + (nCk > nSt ? '，共打卡 ' + nCk + ' 次' : '') + (nHon ? '，拿下 ' + nHon + ' 座全站首达' : '');
+    if (!nick) $('heroSub').textContent += '（对方选择不公开昵称）';
+    $('stStations').textContent = nSt;
+    $('stTimes').textContent = nCk;
+    if (showHonors) {
+      $('stHonors').textContent = nHon;
+      $('statsBox').className = 'card stats';
+    } else {
+      $('stHonorWrap').hidden = true;
+      $('statsBox').className = 'card stats cols2';
+    }
+
+    if (showStations) {
+      $('stationsNote').hidden = true;
+      $('stationsCount').textContent = '共 ' + stations.length + ' 站';
+      var html = '';
+      stations.forEach(function (s) {
+        var nm = esc(s.name || '');
+        var cnt = Number(s.count) || 0;
+        var hon = showHonors && s.honor;
+        html += '<span class="chip' + (hon ? ' honor' : '') + '">' + nm +
+          (cnt > 1 ? '<span class="cnt">×' + cnt + '</span>' : '') +
+          (hon ? '<span class="cnt">全站首达</span>' : '') + '</span>';
+      });
+      $('stationsList').innerHTML = html || '<div class="note">还没有打卡记录。</div>';
+    } else {
+      $('stationsCount').textContent = '';
+      $('stationsList').innerHTML = '';
+      $('stationsList').hidden = true;
+      $('stationsNote').hidden = false;
+    }
+
+    if (showHonors && honors.length) {
+      $('honorsCard').hidden = false;
+      $('honorsCount').textContent = '共 ' + honors.length + ' 座';
+      $('honorsList').innerHTML = honors.map(function (h) { return '<span class="chip">' + esc(h.name || '') + '</span>'; }).join('');
+    } else {
+      $('honorsCard').hidden = true;
+    }
+
+    $('shareFoot').innerHTML = '只读分享页 · 不显示身份代号' + (d.updated_at ? ' · 分享于 ' + esc(d.updated_at) : '') +
+      '<br>想看看自己点亮了多少座站？点上面的按钮，30 秒就能开始。';
+    $('stateBox').hidden = true;
+    $('shareBody').hidden = false;
+  }).catch(function () {
+    showState('<div class="big">网络连接失败</div><div>暂时无法打开分享页，请检查网络后再刷新试试。</div>');
+  });
+})();
+</script>
+</body>
+</html>
