@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>我的身份 · 火车站打卡</title>
+<title>我的 · 火车站打卡</title>
 <style>
   :root {
     --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
@@ -21,46 +21,92 @@
   .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .back-btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 5px 11px; font-size: 13px; text-decoration: none; display: inline-block; }
   .top-bar h1 { margin: 0; font-size: 21px; }
-  .lead { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
-  .stats { margin: 0 0 12px; background: var(--card); border: 1px solid var(--border); border-radius: 13px; display: grid; grid-template-columns: repeat(3,1fr); padding: 11px 4px; text-align: center; }
-  .stat + .stat { border-left: 1px solid var(--border); }
-  .stat b { display: block; font-size: 22px; line-height: 1.2; }
-  .stat span { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-  .prof-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .big-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--green-border); }
-  .big-avatar.locked { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
-  .nick-big { font-size: 17px; font-weight: 700; word-break: break-word; }
-  .status-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; margin-left: 6px; vertical-align: middle; background: #f1f3f5; color: #606a78; border: 1px solid var(--border); }
-  .status-tag.ok { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
-
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .card-head h2 { margin: 0; flex-shrink: 0; white-space: nowrap; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  #credHint { margin: 0; line-height: 1.4; text-align: right; }
+  #forgotLink { color: var(--accent); text-decoration: underline; margin-left: 6px; white-space: nowrap; }
+  .err { margin-top: 8px; color: #b42318; font-size: 12.5px; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 7px; padding: 7px 9px; line-height: 1.5; }
   .row { display: flex; gap: 8px; align-items: center; }
+  .row-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .inp { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; color: var(--text); outline: none; }
   .inp:focus { border-color: var(--accent); }
   .btn-main { border: none; background: var(--accent); color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
   .btn-ghost { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
   .btn-main:disabled, .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
-  .alias-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .alias-val { font-weight: 600; color: var(--green); word-break: break-all; }
-  .copy-link { border: none; background: transparent; color: var(--blue); font-size: 12px; padding: 2px 4px; cursor: pointer; }
-  .err { margin-top: 8px; color: #b42318; font-size: 12.5px; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 7px; padding: 7px 9px; line-height: 1.5; }
-  .ok-bar { margin-top: 8px; color: var(--green); font-size: 12.5px; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 7px; padding: 7px 9px; line-height: 1.5; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
 
-  .alias-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; }
-  .alias-item.cur { background: var(--blue-soft); border-color: var(--blue-line); }
-  .ibtn { border-radius: 7px; font-size: 12px; padding: 5px 9px; border: 1px solid var(--border); white-space: nowrap; }
-  .ibtn.main { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .ibtn.ghost { background: #fff; color: var(--muted); }
-  .ibtn:disabled { opacity: 0.6; cursor: default; }
-  .verify-box { margin-top: 10px; border: 1.5px solid var(--accent-border); background: #fffafa; border-radius: 10px; padding: 11px; }
-  .verify-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-  .verify-opt { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; cursor: pointer; }
-  .local-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
-  .local-row:last-child { border-bottom: none; }
-  .footer { margin-top: 18px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.8; }
+  /* 身份卡 */
+  .prof-head { display: flex; align-items: center; gap: 12px; }
+  .big-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--green-border); font-size: 21px; font-weight: 700; }
+  .prof-main { min-width: 0; flex: 1; }
+  .nick-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nick-big { border: none; background: transparent; padding: 0; margin: 0; font-size: 18px; font-weight: 700; color: var(--text); word-break: break-all; text-align: left; line-height: 1.35; }
+  .nick-big .edit-ico { font-size: 12px; color: var(--muted); margin-left: 5px; font-weight: 400; }
+  .nick-big:active { opacity: 0.7; }
+  .status-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 5px; vertical-align: middle; background: #f1f3f5; color: #606a78; border: 1px solid var(--border); white-space: nowrap; }
+  .status-tag.ok { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .status-tag.off { background: #fff7e6; color: #8a5a00; border-color: #f1d9a6; }
+  .edit-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+  /* 登录与安全：两行本身就是入口（点手机号行 / PIN 行进底部弹层；按 我的页-登录与安全/index.html 稿） */
+  .krow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .krow:last-of-type { border-bottom: none; }
+  .krow .k { color: var(--muted); width: 46px; flex-shrink: 0; white-space: nowrap; }
+  .krow .v { flex: 1; min-width: 0; color: var(--text); text-align: right; }
+  .krow .v.muted { color: var(--muted); }
+  .krow .chev { color: var(--muted); font-size: 13px; flex-shrink: 0; }
+  .krow-btn { width: 100%; border-left: none; border-right: none; border-top: none; background: transparent; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .link-btn { border: none; background: transparent; color: var(--blue); font-size: 12.5px; padding: 0; text-decoration: underline; cursor: pointer; }
+
+  /* 底部弹窗 sheet */
+  .sheet-mask { position: fixed; inset: 0; background: rgba(15,23,42,0.42); z-index: 150; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 151; max-width: 480px; margin: 0 auto; background: #fff; border-radius: 16px 16px 0 0; padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,0.22); }
+  .sheet-grab { width: 36px; height: 4px; border-radius: 3px; background: #d7dbe2; margin: 0 auto 10px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .sheet-head b { font-size: 15px; }
+  .sheet-x { border: none; background: #f1f3f5; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; color: #606a78; line-height: 26px; text-align: center; padding: 0; }
+  .steps { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .steps i { flex: 1; height: 4px; border-radius: 3px; background: #e5e7eb; }
+  .steps i.on { background: var(--accent); }
+  .steplab { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .code-boxes { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; }
+  .code-boxes.n4 { grid-template-columns: repeat(4, 1fr); max-width: 172px; }
+  .code-box { width: 100%; min-width: 0; height: 42px; border: 1px solid var(--border); border-radius: 7px; background: #fff; text-align: center; font-size: 16px; font-weight: 600; color: var(--text); padding: 0; outline: none; }
+  .code-box:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(200,55,45,0.15); }
+  .code-box.filled { border-color: var(--accent-border); background: var(--accent-soft); }
+  .sub-lbl { font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  .warn { font-size: 12px; color: #b42318; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 8px; padding: 8px 10px; margin-top: 10px; line-height: 1.55; }
+  @media (max-width: 350px) { .code-boxes { gap: 2px; } .code-box { height: 38px; font-size: 15px; } }
+
+  /* 荣誉勋章 */
+  .honor-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .medal-item { border: 1px solid var(--border); border-radius: 9px; margin-bottom: 6px; overflow: hidden; }
+  .medal-item:last-child { margin-bottom: 0; }
+  .medal-item.demo { border-style: dashed; }
+  .medal-item.demo .medal-head { background: #fff; cursor: default; }
+  .medal-item.demo .medal-name { color: var(--muted); }
+  .medal-item.demo .medal-tag { color: var(--muted); background: #f7f8fa; border-color: var(--border); }
+  .medal-head { display: flex; align-items: center; gap: 7px; width: 100%; border: none; background: #fffafa; padding: 9px 10px; text-align: left; }
+  .medal-ico { font-size: 16px; line-height: 1; flex-shrink: 0; }
+  .medal-name { font-size: 14px; font-weight: 700; color: var(--accent); word-break: break-all; flex: 1; min-width: 0; }
+  .medal-tag { font-size: 11px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+  .medal-date { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .medal-detail { padding: 8px 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: #374151; line-height: 1.75; background: #fff; }
+  .medal-detail b { color: var(--text); }
+
+  /* 设置 */
+  .link-danger { color: #b42318; }
+  .set-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px; line-height: 1.65; }
+  .set-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .set-row:first-child { padding-top: 0; }
+  .set-k { color: var(--muted); flex-shrink: 0; width: 48px; white-space: nowrap; }
+  .set-v { color: var(--text); min-width: 0; flex: 1; }
+  .set-v a { color: var(--blue); }
+
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: rgba(29,33,41,0.93); color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200; text-align: center; }
   .toast.show { opacity: 1; }
 </style>
@@ -69,79 +115,100 @@
 <main class="page">
   <div class="top-bar">
     <a href="./index.html" class="back-btn">← 返回打卡</a>
-    <h1>我的身份</h1>
+    <h1>我的</h1>
   </div>
-  <p class="lead">不用注册登录。每人有一座固定的车站代号用来找回身份；抢到首添或全站首达后，昵称永久锁定归你。</p>
 
-  <section class="stats" id="pStats">
-    <div class="stat"><b id="statStations">0</b><span>去过的车站</span></div>
-    <div class="stat"><b id="statTimes">0</b><span>累计打卡次数</span></div>
-    <div class="stat"><b id="statAdded">0</b><span>添加过的站</span></div>
-  </section>
-
-  <section class="card">
-    <h2>我的昵称</h2>
+  <!-- 1. 身份卡：头像 + 昵称（默认 8 位随机码，点一下可改） -->
+  <section class="card" id="idCard">
     <div class="prof-head">
-      <div id="bigAvatar" class="big-avatar">
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="currentColor"></path></svg>
-      </div>
-      <div style="min-width:0">
-        <div><span id="pNickDisplay" class="nick-big">还没起昵称</span><span id="pStatusTag" class="status-tag">待起昵称</span></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px" id="pNickSub">起一个喜欢的名字，抢到首添或全站首达就会锁定归你</div>
+      <div id="bigAvatar" class="big-avatar" aria-hidden="true">我</div>
+      <div class="prof-main">
+        <div class="nick-line">
+          <button type="button" id="nickEditBtn" class="nick-big" title="点击修改昵称"><span id="pNickDisplay">……</span><span class="edit-ico" aria-hidden="true">✎</span></button>
+        </div>
       </div>
     </div>
 
-    <div class="row">
-      <input type="text" id="nickInput" class="inp" placeholder="2～12 个字，起个自己喜欢的名字" maxlength="16" autocomplete="off">
-      <button type="button" id="saveNickBtn" class="btn-main">保存昵称</button>
-    </div>
-    <div id="nickLockBanner" class="ok-bar" hidden></div>
-    <div id="nickHint" class="hint">拿到任意一座站的首添或全站首达前，昵称可以随便改（名字不能跟别人重复）。一旦抢到首添或全站首达，当下的名字就永远归你，不能再改。</div>
-    <div id="nickErr" class="err" hidden></div>
-
-    <div class="alias-box">
-      <span style="flex:1;min-width:180px">车站代号（找回用，固定不变）：<span class="alias-val" id="idFixedAliasText">…</span></span>
-      <button type="button" id="copyAliasBtn" class="copy-link">复制代号</button>
-    </div>
-    <div style="margin-top:10px">
-      <button type="button" id="newIdBtn" class="btn-ghost" style="font-size:12.5px;padding:6px 10px">换个新身份</button>
-      <span style="font-size:11.5px;color:var(--muted);margin-left:8px">当前身份已记在本机浏览器，换身份前请确认已记住代号</span>
+    <div id="nickEditBox" class="edit-box" hidden>
+      <div class="row">
+        <input type="text" id="nickInput" class="inp" placeholder="2～12 个字" maxlength="16" autocomplete="off">
+        <button type="button" id="saveNickBtn" class="btn-main">保存</button>
+      </div>
+      <div class="hint">2～12 个字；改的只是显示名，打卡和勋章仍记在这个身份下。</div>
+      <div class="row-actions">
+        <button type="button" id="cancelNickBtn" class="btn-ghost btn-sm">取消</button>
+      </div>
+      <div id="nickErr" class="err" hidden></div>
     </div>
   </section>
 
-  <section class="card" id="find" style="scroll-margin-top:12px">
-    <h2>找回旧身份（换设备或清了缓存）</h2>
-    <div class="hint" style="margin-top:0;margin-bottom:8px">第 1 步：按车站代号或昵称找到你之前的身份，点「找回这个身份」。<br>第 2 步：勾选你在那个身份下真正打过卡的车站，核对通过就能找回。</div>
-    <div class="row">
-      <input type="text" id="aliasSearchInput" class="inp" placeholder="输入车站代号或昵称筛选，如：济南 / 铁道" autocomplete="off">
-    </div>
-    <div id="idErr" class="err" hidden></div>
-    <div id="aliasPickList" style="margin-top:8px;max-height:240px;overflow-y:auto"></div>
-
-    <div id="verifyBox" class="verify-box" hidden>
-      <div style="font-weight:600;font-size:13px;margin-bottom:5px">第 2 步：核对打卡记录（代号：<span id="verifyTargetName" style="color:var(--accent)"></span>）</div>
-      <div class="hint" id="verifyPrompt" style="margin-top:0"></div>
-      <div id="verifyOpts" class="verify-opts"></div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap">
-        <button type="button" class="btn-main" id="verifySubmitBtn" style="font-size:12.5px;padding:6px 11px">提交核验找回</button>
-        <button type="button" class="btn-ghost" id="verifyNewBtn" style="font-size:12px;padding:6px 10px">换一组题</button>
-        <button type="button" class="btn-ghost" id="verifyCloseBtn" style="font-size:12px;padding:6px 10px">收起</button>
-      </div>
-    </div>
+  <!-- 2. 登录与安全：两行本身就是入口（点手机号行 / PIN 行进底部弹层；按 我的页-登录与安全/index.html 稿）
+       砍掉「在另一台设备登录」「关闭手机号和 PIN」：不登录是默认状态，新设备登录由首页写操作前的登录弹层触发 -->
+  <section class="card" id="credCard">
+    <div class="card-head"><h2>登录与安全</h2><div class="hint" id="credHint"><span id="credHintText">登录后可以完成打卡，防止记录丢失。</span><a href="contact.html" id="forgotLink">忘记密码</a></div></div>
+    <button type="button" class="krow krow-btn" id="credPhoneRow">
+      <span class="k">手机号</span><span class="v" id="credPhoneVal">输入手机号</span><span class="chev" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="krow krow-btn" id="credPinRow">
+      <span class="k">PIN</span><span class="v" id="credPinVal">请输入PIN</span><span class="chev" aria-hidden="true">›</span>
+    </button>
   </section>
 
-  <section class="card" id="localListCard" hidden>
-    <h2>本机使用过的身份</h2>
-    <div id="localList"></div>
+  <!-- 底部弹层：首次设置两步（第 1 步手机号 → 第 2 步设 PIN + 再输一遍，同屏）/ 已设过的手机号转登录 / 改手机号（新手机号 + 当前 PIN）/ 改 PIN（当前 PIN + 新 PIN + 再输一遍新 PIN） -->
+  <div id="sheetMask" class="sheet-mask" hidden></div>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <b id="shTitle">设置手机号和 PIN</b>
+      <button type="button" id="sheetClose" class="sheet-x" aria-label="关闭">×</button>
+    </div>
+    <div id="shSteps" class="steps" hidden><i id="stp1" class="on"></i><i id="stp2"></i></div>
+    <div id="shStepLab" class="steplab" hidden></div>
+    <div id="shCodeWrap">
+      <div id="shCodeBoxes" class="code-boxes" role="group" aria-label="11 位手机号"></div>
+      <div class="hint" id="shCodeHint"></div>
+    </div>
+    <div id="shOldWrap">
+      <div class="sub-lbl" id="shOldLabel">当前 PIN</div>
+      <div id="shOldBoxes" class="code-boxes n4" role="group" aria-label="当前 4 位 PIN"></div>
+      <div class="hint" id="shOldHint"></div>
+    </div>
+    <div id="shPinWrap">
+      <div id="shPinLabel" class="sub-lbl">PIN</div>
+      <div id="shPinBoxes" class="code-boxes n4" role="group" aria-label="4 位 PIN"></div>
+      <div class="hint" id="shPinHint"></div>
+    </div>
+    <div id="shPin2Wrap">
+      <div class="sub-lbl" id="shPin2Label">再输一遍 PIN</div>
+      <div id="shPin2Boxes" class="code-boxes n4" role="group" aria-label="再输一遍 4 位 PIN"></div>
+      <div class="hint" id="shPin2Hint"></div>
+    </div>
+    <div id="shErr" class="err" hidden></div>
+    <div class="row-actions">
+      <button type="button" id="shPrimaryBtn" class="btn-main">保存</button>
+      <button type="button" id="shSecondBtn" class="btn-ghost">取消</button>
+    </div>
+  </div>
+
+  <!-- 4. 荣誉勋章：全站首达 -->
+  <section class="card" id="honorCard">
+    <div class="card-head">
+      <h2>荣誉勋章</h2>
+      <span id="honorCount" class="honor-count">全站首达 0 枚</span>
+    </div>
+    <div id="honorList"></div>
+    <div id="honorEmpty" class="hint" hidden>还没有勋章。在车站 2 公里内打卡，成为第一个到达的人就能拿到。</div>
+    <div id="honorErr" class="hint" hidden>勋章暂时没取到，稍后再看。</div>
   </section>
 
-  <footer class="footer">
-    <div>首添 / 全站首达规则：用户第一个补进库的车站记首添；所有车站都开放全站首达，但必须 2 公里内现场打卡才得全站首达（超距只记日志），全站首达永久归首任。</div>
-    <div style="margin-top:8px">
-      <a href="./architecture-checklist.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px;margin-right:10px">内部架构说明</a>
-      <a href="./milestone-plan.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px">首功规则方案页</a>
-    </div>
-  </footer>
+  <!-- 6. 设置 -->
+  <section class="card" id="setCard">
+    <h2>设置</h2>
+    <div class="set-row"><span class="set-k">规则</span><span class="set-v">车站 2 公里内打卡点亮站名；全站第一个到达该站的人拿「全站首达」勋章。</span></div>
+    <div class="set-row"><span class="set-k">数据</span><span class="set-v">打卡和勋章存在网上账号里；身份钥匙只在这台设备的浏览器里，清浏览器前记住你的手机号和 PIN。</span></div>
+    <div class="set-row"><span class="set-k">反馈</span><span class="set-v">发邮件至 <a href="mailto:13114793260@163.com">13114793260@163.com</a></span></div>
+    <div class="set-row"><span class="set-k">关于</span><span class="set-v">火车站打卡 · 内测版</span></div>
+  </section>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -152,10 +219,51 @@
   var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
   var ID_KEY = 'station-grabnick-identities-v1';
   var idStore = loadIdStore();
-  var curToken = null, verifyTargetUid = '', dirItems = [], dirTimer = null, toastTimer = null;
+  var honors = [], honorState = 'idle', toastTimer = null;
+  var loginCodeSet = false, loginCodeTail = '', pinSet = false;
+  var syncState = 'pending';         // pending | ok | off（内部用，不再显示标签）
+  var credMode = '';                 // '' | 'set1' | 'set2' | 'login' | 'phone' | 'pin'
+  var pendingPhone = '';             // 首次设置向导里已填的 11 位手机号（第 2 步 / 转登录时复用）
 
+  function $(id) { return document.getElementById(id); }
+  function randCode8() {
+    var s = '', hex = '0123456789abcdef', i;
+    try {
+      var a = new Uint8Array(8); crypto.getRandomValues(a);
+      for (i = 0; i < 8; i++) s += hex.charAt(a[i] % 16);
+      return s;
+    } catch (e) {}
+    for (i = 0; i < 8; i++) s += hex.charAt(Math.floor(Math.random() * 16));
+    return s;
+  }
+  // 昵称兜底：云端没返回昵称（老账号还没补）时，本机先给 8 位随机码并同步上去
+  function ensureNickCode() {
+    var p = curProfile();
+    if (p.nickname || !p.uid || p.uid === 'pending_local') return;
+    var tried = 0;
+    (function attempt() {
+      var code = randCode8();
+      patchCurProfile({ nickname: code });
+      renderHeader();
+      if (syncState !== 'ok' || !(idStore.map[idStore.currentUid] || {}).authed) return;
+      sbRpc('api_set_nick', { p_user_key: curUid(), p_secret: curSecret(), p_new_nick: code }, 8000).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) {
+          patchCurProfile({ nickname: res.body.nickname || code });
+          renderHeader();
+        } else if (tried < 2) { tried++; attempt(); }
+      }).catch(function () { /* 网络失败：本机先显示这串码，下次进页面再同步 */ });
+    })();
+  }
+  function localFallbackNick() {
+    try {
+      var v = localStorage.getItem('station-local-nick-fallback');
+      if (!v) { v = randCode8(); localStorage.setItem('station-local-nick-fallback', v); }
+      return v;
+    } catch (e) { return randCode8(); }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
   function reqJson(url, opts, timeoutMs) {
     opts = opts || {};
     return new Promise(function (resolve, reject) {
@@ -170,242 +278,504 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
       body: JSON.stringify(payload || {})
-    }, ms || 5000);
+    }, ms || 6000);
   }
+
+  // ---------- 本机身份存档：{ currentUid, map: { uid: {uid, nickname, secret} } } ----------
   function loadIdStore() {
     try { var raw = localStorage.getItem(ID_KEY); if (raw) { var p = JSON.parse(raw); if (p && p.currentUid !== undefined && p.map) return p; } } catch (e) {}
     return { currentUid: '', map: {} };
   }
   function saveIdStore() { try { localStorage.setItem(ID_KEY, JSON.stringify(idStore)); } catch (e) {} }
   function curUid() { return idStore.currentUid || 'pending_local'; }
+  function curSecret() { var p = idStore.map[idStore.currentUid]; return (p && p.secret) || ''; }
   function curProfile() {
     var p = idStore.map[idStore.currentUid];
-    if (p) return { uid: p.uid, nickname: p.nickname || '', alias: p.alias || '', nickLocked: Boolean(p.nickLocked), lockedByHonor: p.lockedByHonor || '', secret: p.secret || '' };
-    return { uid: '', nickname: '', alias: '', nickLocked: false, lockedByHonor: '', secret: '' };
+    if (!p) return { uid: '', nickname: '', secret: '' };
+    return { uid: p.uid, nickname: p.nickname || '', secret: p.secret || '' };
   }
-  function curSecret() { var p = idStore.map[idStore.currentUid]; return (p && p.secret) || ''; }
-  function storeProfile(uk, nk, al, locked, reason, secret) {
-    var prev = idStore.map[uk] || {};
-    var isLocked = locked === undefined ? Boolean(prev.nickLocked) : Boolean(locked);
-    idStore.map[uk] = { uid: uk, nickname: (nk || (isLocked ? prev.nickname : '')) || '', alias: al || prev.alias || '', nickLocked: isLocked, lockedByHonor: reason !== undefined ? reason : (prev.lockedByHonor || ''), secret: secret !== undefined ? (secret || '') : (prev.secret || '') };
+  // 服务端返回的身份 → 写入本机（作为当前身份）；markAuthed=true 表示这次是登录成功（首页据此放行打卡等写操作）
+  function saveProfileFromServer(b, usedSecret, markAuthed, phone) {
+    var uk = b.user_key, prev = idStore.map[uk] || {};
+    idStore.map[uk] = {
+      uid: uk,
+      nickname: (b.nickname !== undefined && b.nickname !== null && b.nickname !== '') ? b.nickname : (prev.nickname || ''),
+      secret: b.secret || usedSecret || prev.secret || '',
+      authed: markAuthed === true ? true : Boolean(prev.authed),
+      phone: phone !== undefined ? (phone || '') : (prev.phone || '')
+    };
+    idStore.currentUid = uk;
+    saveIdStore();
+    return idStore.map[uk];
+  }
+  // 服务端提示里如果还写着「登录码」，统一显示成「手机号」
+  function msgTxt(m) { return String(m == null ? '' : m).replace(/登录码/g, '手机号'); }
+  function patchCurProfile(fields) {
+    var uk = idStore.currentUid; if (!uk || !idStore.map[uk]) return;
+    for (var k in fields) if (Object.prototype.hasOwnProperty.call(fields, k)) idStore.map[uk][k] = fields[k];
+    saveIdStore();
+  }
+  function setCurIdentity(fields) {
+    var uk = idStore.currentUid; if (!uk) return;
+    if (!idStore.map[uk]) idStore.map[uk] = { uid: uk, nickname: '', secret: '' };
+    for (var k in fields) if (Object.prototype.hasOwnProperty.call(fields, k)) idStore.map[uk][k] = fields[k];
     saveIdStore();
   }
 
-  // 统计条：读首页同一份本机数据（station-grabnick-onepage-v1），按当前身份统计
-  var HOME_LS_KEY = 'station-grabnick-onepage-v1';
-  function readHomeState() {
-    try { var raw = localStorage.getItem(HOME_LS_KEY); if (!raw) return null; var p = JSON.parse(raw); return (p && typeof p === 'object') ? p : null; } catch (e) { return null; }
-  }
-  function statKeyOf(n) { var s = String(n || '').replace(/\s+/g, ''); return s.slice(-1) === '站' ? s.slice(0, -1) : s; }
-  function renderStats() {
-    var hs = readHomeState(), me = curUid();
-    var all = (hs && Array.isArray(hs.localCheckins)) ? hs.localCheckins : [];
-    var recs = all.filter(function (r) { return r && r.owner === me && !r.deleted; });
-    var uniq = {}; recs.forEach(function (r) { uniq[statKeyOf(r.name)] = true; });
-    var addedList = (hs && hs.localAddHistory && Array.isArray(hs.localAddHistory[me])) ? hs.localAddHistory[me] : [];
-    document.getElementById('statStations').textContent = Object.keys(uniq).length;
-    document.getElementById('statTimes').textContent = recs.length;
-    document.getElementById('statAdded').textContent = addedList.length;
-  }
-
-  function renderProf() {
-    var prof = curProfile();
-    renderStats();
-    document.getElementById('pNickDisplay').textContent = prof.nickname || '还没起昵称';
-    var st = document.getElementById('pStatusTag');
-    st.className = prof.nickLocked ? 'status-tag ok' : 'status-tag';
-    st.textContent = prof.nickLocked ? '已锁定' : (prof.nickname ? '未锁定' : '待起昵称');
-    document.getElementById('pNickSub').textContent = prof.nickLocked ? ('昵称已通过「' + (prof.lockedByHonor || '首功') + '」永久锁定归你') : (prof.nickname ? '还没抢到首添全站首达，仍可改名；抢到后就会锁定' : '起一个喜欢的名字，抢到首添或全站首达就会锁定归你');
-    document.getElementById('bigAvatar').className = 'big-avatar' + (prof.nickLocked ? ' locked' : '');
-
-    var ni = document.getElementById('nickInput'), sb = document.getElementById('saveNickBtn');
-    ni.readOnly = Boolean(prof.nickLocked);
-    sb.disabled = Boolean(prof.nickLocked);
-    sb.textContent = prof.nickLocked ? '已锁定不可改' : '保存昵称';
-    if (document.activeElement !== ni) ni.value = prof.nickname;
-    document.getElementById('nickLockBanner').hidden = !prof.nickLocked;
-    if (prof.nickLocked) document.getElementById('nickLockBanner').textContent = '昵称「' + prof.nickname + '」已永久锁定归你，全站只有你能用。';
-    document.getElementById('nickHint').hidden = Boolean(prof.nickLocked);
-    document.getElementById('idFixedAliasText').textContent = prof.alias || '…';
-
-    // 本机使用过的身份列表
-    var keys = Object.keys(idStore.map);
-    var lc = document.getElementById('localListCard'), box = document.getElementById('localList');
-    if (keys.length <= 1) { lc.hidden = true; return; }
-    lc.hidden = false;
+  // ---------- 数字方格输入（11 位手机号明文显示；4 位 PIN 用密码框，只显示圆点） ----------
+  function makeCodeBoxes(container, n, masked) {
+    n = n || 11;
     var html = '';
-    keys.forEach(function (uk) {
-      var p = idStore.map[uk], isCur = uk === idStore.currentUid;
-      html += '<div class="local-row"><div style="min-width:0;flex:1"><div style="font-weight:600">' + esc(p.nickname || '还没起昵称') + (isCur ? '（当前）' : '') + '</div><div style="font-size:11.5px;color:var(--muted);word-break:break-all">' + esc(p.alias || '') + '</div></div>' +
-        '<button type="button" class="ibtn ' + (isCur ? 'ghost' : 'main') + '" data-switch-uid="' + esc(uk) + '" ' + (isCur ? 'disabled' : '') + '>' + (isCur ? '使用中' : '切换') + '</button></div>';
+    for (var i = 0; i < n; i++) html += '<input class="code-box" type="' + (masked ? 'password' : 'text') + '" inputmode="numeric" maxlength="1" autocomplete="' + (masked ? 'new-password' : 'off') + '" aria-label="第' + (i + 1) + '位">';
+    container.innerHTML = html;
+    var boxes = Array.prototype.slice.call(container.querySelectorAll('input'));
+    function refresh() { boxes.forEach(function (b) { b.classList.toggle('filled', /[0-9]/.test(b.value)); }); }
+    boxes.forEach(function (b, idx) {
+      b.addEventListener('input', function () {
+        var v = b.value.replace(/\D/g, '');
+        b.value = v ? v.slice(0, 1) : '';
+        if (b.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+        refresh();
+        if (credMode) validateSheet();
+        if (boxes.every(function (x) { return x.value; })) autoNext(container.id);
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          if (b.value) { b.value = ''; refresh(); }
+          else if (idx > 0) { boxes[idx - 1].value = ''; boxes[idx - 1].focus(); refresh(); }
+        } else if (e.key === 'ArrowLeft' && idx > 0) { boxes[idx - 1].focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowRight' && idx < boxes.length - 1) { boxes[idx + 1].focus(); e.preventDefault(); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          $('shPrimaryBtn').click();
+        }
+      });
+      b.addEventListener('paste', function (e) {
+        var cd = (e.clipboardData || window.clipboardData);
+        var txt = cd && cd.getData ? cd.getData('text') : '';
+        var d = String(txt || '').replace(/\D/g, '').slice(0, boxes.length - idx);
+        if (!d) return;
+        e.preventDefault();
+        for (var k = 0; k < d.length; k++) boxes[idx + k].value = d[k];
+        refresh();
+        boxes[Math.min(idx + d.length, boxes.length - 1)].focus();
+        if (credMode) validateSheet();
+        if (boxes.every(function (x) { return x.value; })) autoNext(container.id);
+      });
+      b.addEventListener('focus', function () { try { b.select(); } catch (e) {} });
+      // 已填格再点一下：全选，直接输入新数字就替换（密码框里点击会取消选区，所以在 click 里再选一次）
+      b.addEventListener('click', function () { if (b.value) { try { b.select(); } catch (e) {} } });
     });
-    box.innerHTML = html;
+    return boxes;
+  }
+  function codeVal(boxes) { return boxes.map(function (b) { return b.value; }).join(''); }
+  function clearCode(boxes) { boxes.forEach(function (b) { b.value = ''; b.classList.remove('filled'); }); }
+  function fillCode(boxes, str) {
+    clearCode(boxes);
+    for (var i = 0; i < boxes.length && i < str.length; i++) { boxes[i].value = str.charAt(i); boxes[i].classList.add('filled'); }
+  }
+  var shCodeBoxes = makeCodeBoxes($('shCodeBoxes'), 11, false);
+  var shOldBoxes = makeCodeBoxes($('shOldBoxes'), 4, true);
+  var shPinBoxes = makeCodeBoxes($('shPinBoxes'), 4, true);
+  var shPin2Boxes = makeCodeBoxes($('shPin2Boxes'), 4, true);
+
+  // ---------- 渲染：身份卡（不显示任何同步状态标签） ----------
+  function renderHeader() {
+    var p = curProfile();
+    var nick = p.nickname || (syncState === 'pending' ? '……' : localFallbackNick());
+    $('pNickDisplay').textContent = nick;
+    $('bigAvatar').textContent = (p.nickname || localFallbackNick()).slice(0, 1).toUpperCase();
   }
 
-  function applyEnsureResult(b, usedSecret, profile) {
-    var prevUid = idStore.currentUid;
-    storeProfile(b.user_key, b.nickname, b.alias, Boolean(b.nick_locked), b.locked_by_honor || '', b.secret || usedSecret || '');
-    if (!prevUid || prevUid === (profile && profile.uid)) idStore.currentUid = b.user_key;
-    saveIdStore(); renderProf();
+  // ---------- 渲染 + 逻辑：登录与安全（11 位手机号 + 4 位 PIN；按 我的页-登录与安全/index.html 新稿） ----------
+  function curPhone() {
+    var p = idStore.map[idStore.currentUid];
+    return (p && p.phone) || '';
   }
-  function ensureBackendIdentity(profile) {
+  function fmtMaskedPhone(ph) { return String(ph || '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1 **** $2'); }
+  function credPhoneText() {
+    var ph = curPhone();
+    if (ph && ph.length === 11) return fmtMaskedPhone(ph);
+    return loginCodeTail ? ('尾号 ' + loginCodeTail) : '已设置';
+  }
+  function renderCred() {
+    var set = loginCodeSet;
+    $('credPhoneVal').textContent = set ? credPhoneText() : '输入手机号';
+    $('credPhoneVal').className = 'v';
+    $('credPinVal').textContent = set ? '已设 4 位' : '请输入PIN';
+    $('credPinVal').className = 'v';
+    $('credHintText').textContent = set
+      ? '改手机号会使其它设备失效；改 PIN 不影响。'
+      : '登录后可以完成打卡，防止记录丢失。';
+  }
+
+  // ---------- 底部弹层 ----------
+  //   set1（首次设置第 1 步：11 格手机号）→ 查云端：没设过 → set2（第 2 步：4 格 PIN + 再输一遍，同屏）；
+  //   这个手机号已设过 → login（第 2 步改成输入 PIN 直接登录）
+  //   phone（已登录点手机号行：11 格新手机号 + 4 格当前 PIN）
+  //   pin（已登录点 PIN 行：4 格新 PIN + 再输一遍新 PIN）
+  var autoTimer = null;
+  function sheetErr(m) { var e = $('shErr'); if (m) { e.textContent = msgTxt(m); e.hidden = false; } else { e.hidden = true; } }
+  function clearAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; } }
+  function scheduleAuto(fn) { clearAuto(); autoTimer = setTimeout(function () { autoTimer = 0; fn(); }, 200); }
+  // 即时校验：不能 4 个相同 / 1123 顺子 / 不能和手机号尾号 4 位相同
+  function pinRuleMsg(pin, tail) {
+    if (/^(\d)\1{3}$/.test(pin)) return 'PIN 不能是 4 个相同数字（0000 / 1111 这类），换一个。';
+    var seq = true, rev = true, i;
+    for (i = 0; i < 3; i++) {
+      var a = +pin.charAt(i), b = +pin.charAt(i + 1);
+      if (b !== (a + 1) % 10) seq = false;
+      if (b !== (a + 9) % 10) rev = false;
+    }
+    if (seq || rev) return 'PIN 不能是 1234 / 4321 这类顺子，换一个。';
+    if (tail && pin === String(tail).slice(-4)) return 'PIN 不能和手机号尾号 4 位相同，换一个。';
+    return '';
+  }
+  // 主按钮能不能点 + 红条提示：返回 '' 表示可以保存/下一步
+  function sheetState() {
+    var mode = credMode; if (!mode) return { ok: false, msg: '' };
+    var code = codeVal(shCodeBoxes), oldPin = codeVal(shOldBoxes), pin = codeVal(shPinBoxes), pin2 = codeVal(shPin2Boxes);
+    if (mode === 'set1') return { ok: true, msg: '' };
+    if (mode === 'login') return { ok: pin.length === 4, msg: '' };
+    if (mode === 'phone') return { ok: code.length === 11 && pin.length === 4, msg: '' };
+    var tail = mode === 'set2' ? String(pendingPhone).slice(-4) : loginCodeTail;
+    if (pin.length === 4) {
+      var why = pinRuleMsg(pin, tail);
+      if (why) return { ok: false, msg: why };
+      if (pin2.length === 4 && pin2 !== pin) return { ok: false, msg: '两遍 PIN 不一样，请重新输一遍。' };
+    }
+    if (mode === 'pin') {
+      if (oldPin.length === 4 && pin.length === 4 && pin === oldPin) return { ok: false, msg: '新 PIN 和当前 PIN 一样，请换一个新 PIN。' };
+      return { ok: oldPin.length === 4 && pin.length === 4 && pin2.length === 4 && pin2 === pin && !pinRuleMsg(pin, tail), msg: '' };
+    }
+    return { ok: pin.length === 4 && pin2.length === 4 && pin2 === pin && !pinRuleMsg(pin, tail), msg: '' };
+  }
+  function validateSheet() {
+    var st = sheetState();
+    $('shPrimaryBtn').disabled = !st.ok;
+    sheetErr(st.msg || '');
+  }
+  // 填满一格 → 自动移到下一处（设置第 1 步手机号满自动下一步；改 PIN 先当前 PIN 再新 PIN 再确认；登录 PIN 满自动登录）
+  function autoNext(cid) {
+    if (!credMode) return;
+    if (cid === 'shCodeBoxes') {
+      if (credMode === 'set1') scheduleAuto(function () { if (credMode === 'set1') sheetPrimary(); });
+      else if (credMode === 'phone') scheduleAuto(function () { if (credMode === 'phone') { try { shPinBoxes[0].focus(); } catch (e) {} } });
+    } else if (cid === 'shOldBoxes') {
+      if (credMode === 'pin') scheduleAuto(function () { if (credMode === 'pin') { try { shPinBoxes[0].focus(); } catch (e) {} } });
+    } else if (cid === 'shPinBoxes') {
+      if (credMode === 'set2' || credMode === 'pin') scheduleAuto(function () { try { shPin2Boxes[0].focus(); } catch (e) {} });
+      else if (credMode === 'login') scheduleAuto(function () { if (credMode === 'login' && codeVal(shPinBoxes).length === 4) sheetPrimary(); });
+    } else if (cid === 'shPin2Boxes') {
+      if (credMode === 'set2' || credMode === 'pin') scheduleAuto(function () { if (credMode === 'set2' || credMode === 'pin') validateSheet(); });
+    }
+  }
+  function openSheet(mode) {
+    clearAuto();
+    credMode = mode;
+    sheetErr('');
+    var isWizard = (mode === 'set1' || mode === 'set2' || mode === 'login');
+    var showCode = (mode === 'set1' || mode === 'phone');
+    var showOld = (mode === 'pin');
+    var showPin = (mode === 'set2' || mode === 'phone' || mode === 'login' || mode === 'pin');
+    var showPin2 = (mode === 'set2' || mode === 'pin');
+    $('shSteps').hidden = !isWizard;
+    $('shStepLab').hidden = !isWizard;
+    $('stp1').className = 'on';
+    $('stp2').className = (mode === 'set2' || mode === 'login') ? 'on' : '';
+    $('shTitle').textContent = mode === 'phone' ? '改手机号' : mode === 'pin' ? '改 PIN' : mode === 'login' ? '登录' : '设置手机号和 PIN';
+    var tail = String(pendingPhone).slice(-4);
+    $('shStepLab').textContent = mode === 'set1' ? '第 1 步 / 共 2 步 · 填手机号'
+      : mode === 'set2' ? ('第 2 步 / 共 2 步 · 设 PIN（手机号尾号 ' + tail + '）')
+      : mode === 'login' ? ('第 2 步 / 共 2 步 · 输入 PIN（手机号尾号 ' + tail + '）')
+      : '';
+    $('shCodeWrap').hidden = !showCode;
+    $('shOldWrap').hidden = !showOld;
+    $('shPinWrap').hidden = !showPin;
+    $('shPin2Wrap').hidden = !showPin2;
+    $('shCodeHint').textContent = mode === 'set1' ? '填 11 位手机号，下一步会自动判断是登录还是设置。'
+      : '输入新的 11 位手机号（全站唯一）。改完其它设备上的登录会失效。';
+    $('shOldLabel').textContent = '当前 PIN';
+    $('shOldHint').textContent = '先输当前 PIN 验证身份；PIN 输错 1 次会锁定登录 24 小时。';
+    $('shPinLabel').textContent = mode === 'set2' ? '设置 PIN' : mode === 'phone' ? '当前 PIN' : mode === 'login' ? 'PIN' : '新 PIN';
+    $('shPinHint').textContent = mode === 'phone' ? '输入当前 PIN 验证身份（PIN 本身不会改变）；输错 1 次会锁定登录 24 小时。'
+      : mode === 'login' ? 'PIN 输错 1 次，这个账号会被锁定登录 24 小时。'
+      : 'PIN 4 位，别用 0000、1234，也别和手机号尾号 4 位相同。';
+    $('shPin2Label').textContent = mode === 'pin' ? '再输一遍新 PIN' : '再输一遍 PIN';
+    $('shPin2Hint').textContent = mode === 'pin' ? '再输一遍新 PIN，确认没输错。' : '再输一遍 PIN，确认没输错。';
+    $('shPrimaryBtn').textContent = mode === 'set1' ? '下一步' : mode === 'login' ? '登录' : '保存';
+    $('shSecondBtn').textContent = (mode === 'set2' || mode === 'login') ? '上一步' : '取消';
+    if (mode === 'set1') fillCode(shCodeBoxes, pendingPhone);
+    else clearCode(shCodeBoxes);
+    clearCode(shOldBoxes); clearCode(shPinBoxes); clearCode(shPin2Boxes);
+    $('sheetMask').hidden = false;
+    $('sheet').hidden = false;
+    validateSheet();
+    setTimeout(function () {
+      try {
+        var first = null, i;
+        if (showCode) { for (i = 0; i < shCodeBoxes.length; i++) if (!shCodeBoxes[i].value) { first = shCodeBoxes[i]; break; } if (!first) first = shCodeBoxes[0]; }
+        else if (showOld) { for (i = 0; i < shOldBoxes.length; i++) if (!shOldBoxes[i].value) { first = shOldBoxes[i]; break; } if (!first) first = shOldBoxes[0]; }
+        else if (showPin) { for (i = 0; i < shPinBoxes.length; i++) if (!shPinBoxes[i].value) { first = shPinBoxes[i]; break; } if (!first) first = shPinBoxes[0]; }
+        else if (showPin2) { for (i = 0; i < shPin2Boxes.length; i++) if (!shPin2Boxes[i].value) { first = shPin2Boxes[i]; break; } if (!first) first = shPin2Boxes[0]; }
+        if (first) first.focus();
+      } catch (e) {}
+    }, 30);
+  }
+  function closeSheet() {
+    clearAuto();
+    credMode = ''; pendingPhone = '';
+    $('sheet').hidden = true; $('sheetMask').hidden = true;
+    sheetErr('');
+    clearCode(shCodeBoxes); clearCode(shOldBoxes); clearCode(shPinBoxes); clearCode(shPin2Boxes);
+  }
+  function credRequest(fn, payload, btn, busyText, onOk) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = busyText || '处理中…';
+    sbRpc(fn, payload, 8000).then(function (res) {
+      btn.disabled = false; btn.textContent = label;
+      if (res.status === 200 && res.body && res.body.ok) {
+        var bb = res.body;
+        if (bb.message) bb.message = msgTxt(bb.message);
+        onOk(bb);
+      }
+      else sheetErr((res.body && res.body.message) || '操作失败，请稍后再试');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = label;
+      sheetErr('网络未连接，没有成功，请稍后再试。');
+    });
+  }
+  // 首次设置第 1 步填完手机号 → 查这个手机号有没有设过 PIN：没设过 → 第 2 步设 PIN；已设过 → 转成输入 PIN 登录
+  function lookupPhoneForSet(btn) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = '请稍候…';
+    function restore() { btn.disabled = false; btn.textContent = label; }
+    sbRpc('api_phone_status', { p_code: pendingPhone }, 8000).then(function (res) {
+      restore();
+      var b = res.body || {};
+      if (res.status === 200 && b.ok) {
+        if (b.exists && b.pin_set) { openSheet('login'); return; }
+        if (b.exists) { sheetErr('这个手机号之前设过，但还没设 PIN。请先在原来的设备上把 PIN 设好，再来。'); return; }
+        openSheet('set2'); return;
+      }
+      // 补丁 10 还没执行（函数不存在）：退回「按新用户设置」老路
+      if (res.status === 404 || res.status === 400) { openSheet('set2'); return; }
+      sheetErr(b.message || '操作失败，请稍后再试');
+    }).catch(function () { restore(); sheetErr('网络未连接，没有成功，请稍后再试。'); });
+  }
+  function sheetPrimary() {
+    var mode = credMode; if (!mode) return;
+    clearAuto();
+    var btn = $('shPrimaryBtn');
+    var code = codeVal(shCodeBoxes), oldPin = codeVal(shOldBoxes), pin = codeVal(shPinBoxes), pin2 = codeVal(shPin2Boxes);
+    if (mode === 'set1') {
+      if (code.length !== 11) { sheetErr('请把 11 格手机号都填满（11 位纯数字）。'); return; }
+      sheetErr('');
+      pendingPhone = code;
+      lookupPhoneForSet(btn);
+      return;
+    }
+    if (mode === 'set2') {
+      if (!sheetState().ok) { validateSheet(); return; }
+      credRequest('api_set_credentials', { p_user_key: curUid(), p_secret: curSecret(), p_code: pendingPhone, p_pin: pin }, btn, '保存中…', function (b) {
+        loginCodeSet = true; loginCodeTail = b.tail || String(pendingPhone).slice(-4); pinSet = (b.pin_set !== undefined) ? !!b.pin_set : true;
+        setCurIdentity({ authed: true, phone: pendingPhone });
+        var msg = b.message || '已保存';
+        closeSheet(); renderCred(); toast(msg);
+      });
+      return;
+    }
+    if (mode === 'login') {
+      if (pin.length !== 4) { sheetErr('PIN 要填满 4 位数字。'); return; }
+      credRequest('api_login_with_code_pin', { p_code: pendingPhone, p_pin: pin }, btn, '登录中…', function (b) {
+        loginCodeSet = Boolean(b.login_code_set); loginCodeTail = b.login_code_tail || ''; pinSet = !!b.pin_set;
+        var p = saveProfileFromServer(b, '', true, pendingPhone);
+        syncState = 'ok';
+        closeSheet();
+        renderAll(); loadHonors();
+        toast('已登录「' + (p.nickname || '这个账号') + '」');
+        ensureNickCode();
+      });
+      return;
+    }
+    if (mode === 'phone') {
+      if (code.length !== 11) { sheetErr('请把 11 格手机号都填满（11 位纯数字）。'); return; }
+      if (pin.length !== 4) { sheetErr('请输入当前 PIN（4 位）。'); return; }
+      credRequest('api_change_login_code', { p_user_key: curUid(), p_secret: curSecret(), p_new_code: code, p_pin: pin }, btn, '保存中…', function (b) {
+        loginCodeSet = true; loginCodeTail = b.tail || code.slice(-4);
+        setCurIdentity({ phone: code });
+        var msg = b.message || '已保存';
+        closeSheet(); renderCred(); toast(msg);
+      });
+      return;
+    }
+    if (mode === 'pin') {
+      if (!sheetState().ok) { validateSheet(); return; }
+      credRequest('api_change_pin', { p_user_key: curUid(), p_secret: curSecret(), p_old_pin: oldPin, p_new_pin: pin }, btn, '保存中…', function (b) {
+        pinSet = true;
+        var msg = b.message || '已保存';
+        closeSheet(); renderCred(); toast(msg);
+      });
+      return;
+    }
+  }
+  function sheetSecond() {
+    if (credMode === 'set2') { openSheet('set1'); return; }
+    if (credMode === 'login') { openSheet('set1'); return; }
+    closeSheet();
+  }
+
+  // ---------- 渲染：荣誉勋章 ----------
+  var MEDAL_SVG = '<span class="medal-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 1.5h4l2.3 5.2H9.1L7 1.5zm10 0h-4l-2.3 5.2h4.2L17 1.5z" fill="#c8372d"/><circle cx="12" cy="15" r="7" fill="#fdf1f0" stroke="#c8372d" stroke-width="2"/><path d="M12 10.4l1.35 2.75 3.03.44-2.19 2.14.52 3.02L12 17.32l-2.71 1.43.52-3.02-2.19-2.14 3.03-.44z" fill="#c8372d"/></svg></span>';
+  // 没有勋章（或读不到云端）时给一个示例勋章占位，让人知道拿到后长什么样
+  function demoMedalHtml() {
+    return '<div class="medal-item demo">' +
+      '<div class="medal-head">' + MEDAL_SVG +
+        '<span class="medal-name">北京（示例）</span>' +
+        '<span class="medal-tag">全站首达</span>' +
+      '</div></div>';
+  }
+  function renderHonors() {
+    var cnt = honors.length;
+    $('honorCount').textContent = '全站首达 ' + cnt + ' 枚';
+    var list = $('honorList'), empty = $('honorEmpty'), err = $('honorErr');
+    err.hidden = honorState !== 'err';
+    if (honorState !== 'ok') { list.innerHTML = demoMedalHtml(); empty.hidden = true; return; }
+    if (!cnt) { list.innerHTML = demoMedalHtml(); empty.hidden = false; return; }
+    empty.hidden = true;
+    var myNick = curProfile().nickname || '—';
+    var html = '';
+    honors.forEach(function (it, i) {
+      var dt = String(it.ck_time || '').slice(0, 10) || '—';
+      html += '<div class="medal-item">' +
+        '<button type="button" class="medal-head" data-medal-idx="' + i + '" aria-expanded="false">' + MEDAL_SVG +
+          '<span class="medal-name">' + esc(it.name || '') + '</span>' +
+          '<span class="medal-tag">全站首达</span>' +
+          '<span class="medal-date">' + esc(dt) + '</span>' +
+        '</button>' +
+        '<div class="medal-detail" hidden>' +
+          '站名：<b>' + esc(it.name || '') + '</b><br>' +
+          '昵称：<b>' + esc(myNick) + '</b><br>' +
+          '日期：<b>' + esc(dt) + '</b><br>' +
+          '荣誉：<b>全站首达</b>（全站第一个在这座站现场打卡的人）' +
+        '</div></div>';
+    });
+    list.innerHTML = html;
+  }
+  function loadHonors() {
+    var me = curUid();
+    if (!me || me === 'pending_local') { honors = []; honorState = 'idle'; renderHonors(); return; }
+    sbRpc('api_honors', { p_uid: me }, 8000).then(function (res) {
+      if (me !== curUid()) return;
+      if (res.status === 200 && res.body && res.body.ok) {
+        honors = (res.body.items || []).filter(function (it) { return it && it.ck_honor_is_me; });
+        honors.sort(function (a, b) { return String(b.ck_time || '').localeCompare(String(a.ck_time || '')); });
+        honorState = 'ok';
+      } else { honorState = 'err'; }
+      renderHonors();
+    }).catch(function () { if (me !== curUid()) return; honorState = 'err'; renderHonors(); });
+  }
+
+  function renderAll() { renderHeader(); renderCred(); }
+
+  // ---------- 身份同步 ----------
+  function applyEnsure(b, usedSecret) {
+    loginCodeSet = Boolean(b.login_code_set); loginCodeTail = b.login_code_tail || ''; pinSet = Boolean(b.pin_set);
+    var p = saveProfileFromServer(b, usedSecret);
+    syncState = 'ok';
+    renderAll();
+    ensureNickCode();
+  }
+  function syncFailed() {
+    syncState = 'off'; renderAll();
+  }
+  function ensureBackendIdentity(profile, retried) {
     var wantUid = profile && profile.uid ? profile.uid : '';
     var wantSecret = profile && profile.secret ? profile.secret : '';
-    return sbRpc('api_ensure_profile', { p_user_key: wantUid, p_secret: wantSecret }, 7000).then(function (res) {
+    return sbRpc('api_ensure_profile', { p_user_key: wantUid, p_secret: wantSecret }, 8000).then(function (res) {
       var b = res.body || {};
-      if (res.status === 200 && b.ok) { applyEnsureResult(b, wantSecret, profile); return true; }
-      // 本机旧身份没有云端钥匙（或钥匙已失效）：换领一个全新的云端身份
+      if (res.status === 200 && b.ok) { applyEnsure(b, wantSecret); return true; }
+      // 本机旧身份没有云端钥匙（或钥匙已失效/缺少凭证）：换领一个全新的云端身份
       if (wantUid && res.status === 200 && (b.code === 'identity_mismatch' || (b.message || '').indexOf('凭证') !== -1)) {
-        return sbRpc('api_ensure_profile', { p_user_key: '', p_secret: '' }, 7000).then(function (r2) {
+        return sbRpc('api_ensure_profile', { p_user_key: '', p_secret: '' }, 8000).then(function (r2) {
           var b2 = r2.body || {};
-          if (r2.status === 200 && b2.ok) { applyEnsureResult(b2, '', profile); return true; }
-          return false;
+          if (r2.status === 200 && b2.ok) { applyEnsure(b2, ''); return true; }
+          syncFailed(); return false;
         });
       }
-      return false;
-    }).catch(function () { renderProf(); return false; });
-  }
-
-  function saveNick(val, callback) {
-    var prof = curProfile();
-    if (prof.nickLocked) { if (callback) callback(false); return; }
-    var btn = document.getElementById('saveNickBtn'), errEl = document.getElementById('nickErr');
-    errEl.hidden = true;
-    if (!val) { errEl.textContent = '先填一个 2～12 个字的名字。'; errEl.hidden = false; if (callback) callback(false); return; }
-    btn.disabled = true; btn.textContent = '保存中…';
-    sbRpc('api_set_nick', { p_user_key: curUid(), p_secret: curSecret(), p_new_nick: val }, 6000).then(function (res) {
-      btn.disabled = false; btn.textContent = '保存昵称';
-      if (res.status === 200 && res.body.ok) {
-        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '');
-        renderProf();
-        toast(res.body.message || ('昵称已保存：' + res.body.nickname));
-        loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
-        if (callback) callback(true);
-      } else {
-        errEl.textContent = res.body.message || '昵称保存失败，请换一个';
-        errEl.hidden = false;
-        if (callback) callback(false);
-      }
+      syncFailed(); return false;
     }).catch(function () {
-      btn.disabled = false; btn.textContent = '保存昵称';
-      storeProfile(curUid(), val, prof.alias, false, '');
-      renderProf();
-      toast('网络未连接，昵称先记在本机');
-      if (callback) callback(false);
+      // 断网 / 超时：1.5 秒后自动再试一次，仍失败就按离线处理（不显示任何状态标签）
+      if (!retried) {
+        return new Promise(function (resolve) { setTimeout(function () { resolve(ensureBackendIdentity(profile, true)); }, 1500); });
+      }
+      syncFailed(); return false;
     });
   }
 
-  function showIdErr(m) { var e = document.getElementById('idErr'); e.textContent = m; e.hidden = false; }
-
-  function loadAliasDirectory(q) {
-    return sbRpc('api_directory', { p_q: q || '' }, 4000).then(function (res) {
-      var box = document.getElementById('aliasPickList');
-      if (res.status === 200 && res.body.ok) {
-        dirItems = res.body.items || [];
-        if (!dirItems.length) { box.innerHTML = '<div class="hint">' + (q ? '没找到匹配的身份，换个站名或代号试试。' : '还没有身份记录。') + '</div>'; return; }
-        var html = '';
-        dirItems.forEach(function (it, idx) {
-          var isCur = Boolean(it.alias) && it.alias === curProfile().alias;
-          html += '<div class="alias-item' + (isCur ? ' cur' : '') + '"><div style="min-width:0;flex:1">' +
-            '<div style="font-weight:600;word-break:break-all">代号：' + esc(it.alias) + '</div>' +
-            '<div style="color:#4b5563;font-size:11.5px;margin-top:2px;word-break:break-all">昵称：' + esc(it.nickname || '未起昵称') + '</div>' +
-            '<div style="color:var(--muted);font-size:11px">添加 ' + it.add_count + ' 站 · 打卡 ' + it.ck_count + ' 次</div></div>' +
-            '<button type="button" class="ibtn ' + (isCur ? 'ghost' : 'main') + '" data-dir-idx="' + idx + '" ' + (isCur ? 'disabled' : '') + '>' + (isCur ? '当前使用' : '找回这个身份') + '</button></div>';
-        });
-        box.innerHTML = html;
+  // ---------- 昵称：点击展开编辑框，保存走 api_set_nick ----------
+  function openNickEdit() {
+    var cur = idStore.map[idStore.currentUid] || {};
+    if (!cur.authed) { toast('先设好或登录手机号 + PIN，再来改昵称'); return; }
+    $('nickEditBox').hidden = false;
+    var ni = $('nickInput');
+    ni.value = curProfile().nickname || '';
+    $('nickErr').hidden = true;
+    try { ni.focus(); ni.select(); } catch (e) {}
+  }
+  function closeNickEdit() { $('nickEditBox').hidden = true; $('nickErr').hidden = true; }
+  function saveNick() {
+    var val = $('nickInput').value.trim();
+    var errEl = $('nickErr'); errEl.hidden = true;
+    if (!val) { errEl.textContent = '先填一个 2～12 个字的名字。'; errEl.hidden = false; return; }
+    if (val.length < 2 || val.length > 12) { errEl.textContent = '昵称长度请控制在 2～12 个字之间'; errEl.hidden = false; return; }
+    if (val === (curProfile().nickname || '')) { closeNickEdit(); toast('昵称没有变化'); return; }
+    var btn = $('saveNickBtn'); btn.disabled = true; btn.textContent = '保存中…';
+    sbRpc('api_set_nick', { p_user_key: curUid(), p_secret: curSecret(), p_new_nick: val }, 8000).then(function (res) {
+      btn.disabled = false; btn.textContent = '保存';
+      if (res.status === 200 && res.body && res.body.ok) {
+        patchCurProfile({ nickname: res.body.nickname || val });
+        closeNickEdit(); renderHeader(); renderHonors();
+        toast('昵称已保存：' + (res.body.nickname || val));
       } else {
-        box.innerHTML = '<div class="hint">暂时无法拉取身份列表。</div>';
+        errEl.textContent = (res.body && res.body.message) || '昵称保存失败，请换一个';
+        errEl.hidden = false;
       }
-    }).catch(function () { document.getElementById('aliasPickList').innerHTML = '<div class="hint">网络连接失败，无法拉取身份列表。</div>'; });
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '保存';
+      errEl.textContent = '网络未连接，昵称没有保存，请稍后再试。'; errEl.hidden = false;
+    });
   }
 
-  function startChallenge(targetUid) {
-    verifyTargetUid = targetUid;
-    sbRpc('api_start_recover', { p_target: targetUid }, 4000).then(function (res) {
-      if (res.status === 200 && res.body.ok) {
-        curToken = res.body.token;
-        var tDir = dirItems.find(function (x) { return x.alias === targetUid; });
-        document.getElementById('verifyTargetName').textContent = (tDir && tDir.alias) || res.body.target_alias || '';
-        document.getElementById('verifyPrompt').textContent = res.body.prompt || '';
-        document.getElementById('idErr').hidden = true;
-        var optBox = document.getElementById('verifyOpts');
-        optBox.innerHTML = '';
-        (res.body.options || []).forEach(function (name) {
-          var lb = document.createElement('label'); lb.className = 'verify-opt';
-          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = name;
-          var sp = document.createElement('span'); sp.textContent = name;
-          lb.appendChild(cb); lb.appendChild(sp); optBox.appendChild(lb);
-        });
-        document.getElementById('verifyBox').hidden = false;
-      } else {
-        curToken = null;
-        showIdErr(res.body.message || '暂时无法发起核验');
-      }
-    }).catch(function () { showIdErr('核验服务未响应，请检查网络后再试。'); });
-  }
+  // ---------- 事件 ----------
+  $('nickEditBtn').addEventListener('click', openNickEdit);
+  $('cancelNickBtn').addEventListener('click', closeNickEdit);
+  $('saveNickBtn').addEventListener('click', saveNick);
+  $('nickInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveNick(); } });
 
-  document.getElementById('saveNickBtn').addEventListener('click', function () { if (!curProfile().nickLocked) saveNick(document.getElementById('nickInput').value.trim(), function () {}); });
-  document.getElementById('nickInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('saveNickBtn').click(); } });
-  document.getElementById('copyAliasBtn').addEventListener('click', function () {
-    var al = document.getElementById('idFixedAliasText').textContent;
-    if (navigator.clipboard && al && al !== '…') { navigator.clipboard.writeText(al).then(function () { toast('代号已复制'); }, function () { toast(al); }); }
-    else toast(al);
-  });
-  document.getElementById('newIdBtn').addEventListener('click', function () {
-    sbRpc('api_ensure_profile', { p_user_key: '', p_secret: '' }, 7000).then(function (res) {
-      if (res.status === 200 && res.body.ok) {
-        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '', res.body.secret || '');
-        idStore.currentUid = res.body.user_key; saveIdStore(); renderProf();
-        loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
-        toast('已切换到一个新身份（代号已换，之前的身份仍保留在本机列表里）');
-      }
-    }).catch(function () { toast('网络未连接，暂时无法分新身份'); });
-  });
-  document.getElementById('aliasSearchInput').addEventListener('input', function (e) { clearTimeout(dirTimer); var v = e.target.value.trim(); dirTimer = setTimeout(function () { loadAliasDirectory(v); }, 180); });
-  document.getElementById('aliasPickList').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-dir-idx]'); if (!b) return;
-    var it = dirItems[Number(b.getAttribute('data-dir-idx'))];
-    if (!it || !it.alias || it.alias === curProfile().alias) return;
-    startChallenge(it.alias);
-  });
-  document.getElementById('verifyNewBtn').addEventListener('click', function () { if (verifyTargetUid) startChallenge(verifyTargetUid); });
-  document.getElementById('verifyCloseBtn').addEventListener('click', function () { document.getElementById('verifyBox').hidden = true; curToken = null; });
-  document.getElementById('verifySubmitBtn').addEventListener('click', function () {
-    if (!curToken) { showIdErr('题目已失效，请点「换一组题」。'); return; }
-    var checked = [];
-    document.querySelectorAll('#verifyOpts input[type="checkbox"]:checked').forEach(function (cb) { checked.push(cb.value); });
-    if (!checked.length) { showIdErr('请至少勾选你打过卡的车站后再提交。'); return; }
-    var btn = document.getElementById('verifySubmitBtn'); btn.disabled = true;
-    sbRpc('api_verify_recover', { p_token: curToken, p_selected: checked }, 6000).then(function (res) {
-      btn.disabled = false;
-      if (res.status === 200 && res.body.ok) {
-        curToken = null;
-        document.getElementById('verifyBox').hidden = true;
-        storeProfile(res.body.user_key, res.body.nickname, res.body.alias, Boolean(res.body.nick_locked), res.body.locked_by_honor || '', res.body.secret || '');
-        idStore.currentUid = res.body.user_key; saveIdStore();
-        document.getElementById('idErr').hidden = true;
-        renderProf(); loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim());
-        toast('核验通过！已找回「' + (res.body.nickname || res.body.alias) + '」');
-      } else {
-        document.querySelectorAll('#verifyOpts input[type="checkbox"]:checked').forEach(function (cb) { cb.checked = false; });
-        if (res.body.expired || (res.body.message || '').indexOf('作废') !== -1) { if (res.body.expired) curToken = null; }
-        showIdErr(res.body.message || '核验未通过，请重新勾选');
-      }
-    }).catch(function () { btn.disabled = false; showIdErr('核验服务未响应，请稍后重试。'); });
-  });
-  document.getElementById('localList').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-switch-uid]'); if (!b) return;
-    var uk = b.getAttribute('data-switch-uid');
-    if (!idStore.map[uk]) return;
-    idStore.currentUid = uk; saveIdStore(); renderProf();
-    ensureBackendIdentity(idStore.map[uk]).then(function () { loadAliasDirectory(document.getElementById('aliasSearchInput').value.trim()); });
+  $('credPhoneRow').addEventListener('click', function () { if (loginCodeSet) openSheet('phone'); else openSheet('set1'); });
+  $('credPinRow').addEventListener('click', function () { if (loginCodeSet) openSheet('pin'); else openSheet('set1'); });
+  $('shPrimaryBtn').addEventListener('click', sheetPrimary);
+  $('shSecondBtn').addEventListener('click', sheetSecond);
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('sheetMask').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('sheet').hidden) closeSheet();
   });
 
-  renderProf();
-  window.addEventListener('pageshow', function (e) { if (e.persisted) renderProf(); });
-  ensureBackendIdentity(idStore.map[idStore.currentUid] || { uid: '' }).then(function () {
-    loadAliasDirectory('');
+  $('honorList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-medal-idx]'); if (!b) return;
+    var item = b.parentNode, det = item.querySelector('.medal-detail');
+    var open = det.hidden;
+    det.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+
+  renderAll();
+  renderHonors();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { renderAll(); renderHonors(); } });
+  ensureBackendIdentity(idStore.map[idStore.currentUid] || { uid: '', secret: '' }).then(function () { loadHonors(); });
 })();
 </script>
 </body>
