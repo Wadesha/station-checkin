@@ -32,7 +32,7 @@
     .inline-bar { margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; border: 1px solid; }
     .inline-bar.blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
     .inline-bar.far { background: var(--accent-soft); border-color: var(--accent-border); color: #8f241b; }
-    #farBar { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 480px; margin: 0; z-index: 160; box-shadow: 0 8px 24px rgba(20,28,45,.18); }
+    #farBar { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 480px; margin: 0; z-index: 160; box-shadow: 0 -6px 24px rgba(20,28,45,.18); }
     .inline-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
     .ibtn { border-radius: 7px; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border: 1px solid transparent; white-space: nowrap; }
     .ibtn.main { background: var(--accent); color: #fff; }
@@ -125,7 +125,7 @@
     .st-chip:hover { background: var(--blue-soft); color: var(--blue); }
     .st-chip.visited { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2.5px; }
     .st-chip.samecity { text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 1px; text-underline-offset: 2.5px; }
-    /* 站名颜色：现场打卡成功＝黑；首卡＝红；自己添加的站＝蓝；其余默认灰 */
+    /* 站名颜色：现场打卡成功＝黑；全站首达＝红；自己添加的站＝蓝；其余默认灰 */
     .st-chip.c-onsite { color: var(--text); }
     .st-chip.c-added { color: var(--blue); font-weight: 600; }
     .st-chip.c-honor { color: var(--accent); font-weight: 700; }
@@ -272,12 +272,13 @@
     .top-id-btn { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 6px; font-size: 11px; padding: 2px 7px; cursor: pointer; white-space: nowrap; }
     .top-id-btn:hover { color: var(--accent); border-color: var(--accent-border); }
     .top-id-line2 { font-size: 10.5px; color: var(--muted); margin-top: 3px; max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nearby-ctrl-bar { margin: 8px 0 8px; padding: 6px 8px; background: #fff; border: 1px solid var(--border); border-radius: 9px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
-    .nearby-ctrl-bar .nc-label { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
-    .nearby-ctrl-bar .mini-select { height: 28px; font-size: 11.5px; padding: 0 4px; }
-    .nearby-ctrl-bar .nc-link { border: none; background: transparent; color: var(--blue); font-size: 11.5px; text-decoration: none; padding: 2px 1px; cursor: pointer; white-space: nowrap; }
-    .nearby-ctrl-bar .nc-link:hover { text-decoration: underline; }
-    #nearbyPage > .nearby-ctrl-bar { margin: 0; border-radius: 0; border-left: none; border-right: none; border-bottom: none; border-top: 1px solid var(--border); background: #fff; padding: 9px 12px; justify-content: center; flex-shrink: 0; }
+    .nearby-ctrl-bar { margin: 8px 0; padding: 6px 8px; background: #fff; border: 1px solid var(--border); border-radius: 9px; display: flex; align-items: center; gap: 8px; }
+    #nearbyPage > .nearby-ctrl-bar { margin: 0; border-radius: 0; border-left: none; border-right: none; border-bottom: none; border-top: 1px solid var(--border); background: #fff; padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+    .nearby-ctrl-bar .nc-start { flex: 1; min-width: 0; height: 44px; border: none; border-radius: 22px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nearby-ctrl-bar .nc-start:active { opacity: 0.9; }
+    .nearby-ctrl-bar .nc-start:disabled { opacity: 0.6; }
+    .nearby-ctrl-bar .nc-refresh { flex: 0 0 auto; height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 22px; background: #fff; color: var(--text); font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .nearby-ctrl-bar .nc-refresh:active { background: var(--bg); }
     .top-avatar-btn { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; color: #6b7280; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; transition: border-color 0.15s, color 0.15s; }
     .top-avatar-btn:hover { border-color: var(--accent); color: var(--accent); }
     /* 首页底部固定按钮：打卡附近车站 */
@@ -300,12 +301,35 @@
     .np-head .np-avatar { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; color: #6b7280; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
     .np-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 30px; }
     .np-inner { max-width: 480px; margin: 0 auto; }
-    .np-rec { display: flex; gap: 8px; margin-bottom: 8px; }
-    .np-rec-btn { flex: 1; min-width: 0; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--text); text-align: left; line-height: 1.4; }
+    .np-rec { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .np-rec-text { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 10px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+    .np-rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .np-rec-text b { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+    .np-rec-head b { margin-bottom: 0; }
+    .np-rec-text .np-rec-names { word-break: break-word; }
+    .np-rec-text .np-rec-guide { margin-top: 3px; font-size: 11px; color: var(--muted); }
+    .np-rec-demo .np-rec-names { color: #9aa3af; }
+    .np-share-btn { flex: 0 0 auto; border: 1px solid var(--blue-line); background: var(--blue-soft); color: var(--blue); font-size: 11.5px; padding: 2px 10px; border-radius: 999px; cursor: pointer; line-height: 1.7; white-space: nowrap; }
+    .np-share-btn:active { opacity: .85; }
+    #shareModal .ipc-box { max-width: 342px; }
+    .share-sum { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 6px 9px; line-height: 1.5; word-break: break-word; }
+    .share-opts { display: flex; flex-direction: column; gap: 7px; margin: 9px 0 2px; }
+    .share-opt { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: var(--text); line-height: 1.45; }
+    .share-opt input { margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--accent); }
+    .share-link-row { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .share-link-row input { flex: 1; min-width: 0; height: 34px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; font-size: 12px; color: var(--muted); background: #fafbfc; }
+    .np-rec-btn { flex: none; width: 100%; min-width: 0; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--text); text-align: left; line-height: 1.4; }
     .np-rec-btn span { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 2px; }
     .np-rec-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .np-rec-btn.active span { color: var(--accent); }
+    .np-stats { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; margin-bottom: 8px; }
+    .np-stat + .np-stat { border-left: 1px solid var(--border); }
+    .np-stat b { display: block; font-size: 20px; line-height: 1.2; color: var(--text); font-weight: 700; }
+    .np-stat span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .np-share-row { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; border: 1px solid var(--blue-line); background: var(--blue-soft); color: var(--blue); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; line-height: 1.5; cursor: pointer; margin-bottom: 8px; }
+    .np-share-row:active { opacity: .85; }
     #npList > .empty { grid-column: 1 / -1; }
+    #npList > .np-def-hint { grid-column: 1 / -1; margin: 0; }
     .mini-ck-btn { border: none; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 7px; line-height: 1.6; white-space: nowrap; }
     #npList .cc-foot { flex-wrap: wrap; row-gap: 3px; }
     #npList .compact-card { min-height: 72px; }
@@ -332,14 +356,14 @@
     </div>
   </div>
 
-  <!-- 未授权定位：手动选城市（是否用网络定位城市，否则默认北京） -->
+  <!-- 未授权定位：手动选城市（是否用网络定位城市，否则看全国省会城市命名的火车站） -->
   <div id="ipCityModal" class="ipc-mask" hidden>
     <div class="ipc-box" role="dialog" aria-modal="true" aria-labelledby="ipCityTitle">
       <h4 id="ipCityTitle">手动选择城市</h4>
       <p id="ipCityText"></p>
       <div class="ipc-btns">
         <button type="button" class="btn-ok" id="ipCityUseBtn"></button>
-        <button type="button" class="btn-cancel" id="ipCityBjBtn">默认看北京</button>
+        <button type="button" class="btn-cancel" id="ipCityBjBtn">默认看省会</button>
       </div>
     </div>
   </div>
@@ -356,11 +380,34 @@
     </div>
   </div>
 
+  <!-- 分享我的打卡与全站首达荣誉：生成个人只读分享链接（带隐私开关） -->
+  <div id="shareModal" class="ipc-mask" hidden>
+    <div class="ipc-box" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <h4 id="shareModalTitle">分享我的打卡与全站首达荣誉</h4>
+      <div id="shareSummary" class="share-sum"></div>
+      <div class="share-opts">
+        <label class="share-opt"><input type="checkbox" id="shOptNick" checked><span>显示我的昵称</span></label>
+        <label class="share-opt"><input type="checkbox" id="shOptStations" checked><span>分享全部站名清单（不勾只显示站数、次数，不列站名）</span></label>
+        <label class="share-opt"><input type="checkbox" id="shOptHonors" checked><span>展示全站首达荣誉（全站首达站数 + 全站首达站名）</span></label>
+      </div>
+      <div id="shareLinkBox" hidden>
+        <div class="share-link-row"><input type="text" id="shareLinkInput" readonly><button type="button" id="shareCopyBtn" class="ibtn main">复制</button></div>
+        <div class="hint" style="margin-top:5px">任何人打开这个链接都能看到你允许展示的内容；改了选项要再点一次「更新分享设置」。</div>
+      </div>
+      <div id="shareErr" class="err" style="margin-top:6px" hidden></div>
+      <div class="ipc-btns" style="margin-top:10px">
+        <button type="button" class="btn-ok" id="shareGenBtn">生成分享链接</button>
+        <button type="button" class="btn-cancel" id="shareCloseBtn">关闭</button>
+      </div>
+      <div style="margin-top:8px;text-align:center" id="shareRevokeWrap" hidden><button type="button" class="tiny-link" id="shareRevokeBtn">关闭分享（旧链接立即失效）</button></div>
+    </div>
+  </div>
+
   <!-- 未起昵称时的极简弹窗：给 3 个候选昵称点选（点一下即保存并继续打卡），可换一批；昵称设置 / 找回旧身份都在「我的」页 -->
   <div id="nickModal" class="ipc-mask" hidden>
     <div class="ipc-box" role="dialog" aria-modal="true" aria-labelledby="nickModalTitle">
       <h4 id="nickModalTitle">先起个昵称</h4>
-      <p style="margin:0 0 8px">直接点一个就能继续，不用自己想；抢到首添或首卡后永久锁定。</p>
+      <p style="margin:0 0 8px">直接点一个就能继续，不用自己想；抢到全站首达后永久锁定。</p>
       <div id="nickCandBox" class="nick-cands"></div>
       <div style="margin-top:8px;text-align:center"><button type="button" id="nickShuffleBtn" class="nick-shuffle">换一批</button></div>
       <div id="nickErr" class="err" style="margin-top:6px" hidden></div>
@@ -373,12 +420,6 @@
     </div>
   </div>
 
-
-  <div class="search-row" hidden>
-    <label class="sr-only" for="searchInput">搜索车站</label>
-    <input id="searchInput" class="search-input" type="search" placeholder="搜索车站名字或城市，如：大明湖、济南" autocomplete="off">
-    <button type="button" id="clearSearchBtn" class="clear-btn" hidden>清空</button>
-  </div>
 
   <div id="notice" class="notice" hidden>
     <span id="noticeText"></span>
@@ -460,31 +501,12 @@
       </div>
       <div class="list-head"><span id="npListTitle">附近的火车站</span><span id="npListCount"></span></div>
       <section id="npList" class="list" aria-live="polite"></section>
-  <div id="oldLocBox" hidden>
-    <span id="curAliasLabel"></span><span id="nickLockTag"></span><span id="curAliasFixed"></span><button type="button" id="idBadgeBtn"></button>
-    <span>当前位置：<strong id="currentLocText">济南站附近</strong></span>
-    <label>位置
-      <select id="presetSelect" class="mini-select">
-        <option value="jn">济南站附近</option>
-        <option value="ta">泰安站附近</option>
-        <option value="qd">青岛站附近</option>
-        <option value="bj">北京南站附近</option>
-        <option value="jnw">济南西站附近</option>
-      </select>
-    </label>
-    <button type="button" id="nearbyBtn">查看附近车站</button>
-    <button type="button" id="realGpsBtn">使用我的实时位置</button>
-    <label>范围
-      <select id="radiusSelect" class="mini-select">
-        <option value="3000">3 公里内</option>
-        <option value="15000" selected>15 公里内</option>
-        <option value="50000">50 公里内</option>
-      </select>
-    </label>
-  </div>
     </div>
   </div>
-  <div id="nearbyCtrlBar" class="nearby-ctrl-bar" hidden></div>
+  <div id="nearbyCtrlBar" class="nearby-ctrl-bar" hidden>
+    <button type="button" id="ncStartBtn" class="nc-start">开始寻找附近的火车站</button>
+    <button type="button" id="ncRefreshBtn" class="nc-refresh">刷新</button>
+  </div>
 </div>
 <!-- 首页底部固定按钮：打开页面 A -->
 <div class="fab-bar">
@@ -604,13 +626,6 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   // 首屏固定展示的重点省份（对应城市：广州/深圳、上海、北京、成都、杭州、南京、济南、西安、长沙、武汉），其余省份点「显示更多」再展开
   var PIN_PROVS = ['广东', '上海', '北京', '四川', '浙江', '江苏', '山东', '陕西', '湖南', '湖北'];
 
-  var PRESETS = {
-    jn:  { label: '济南站附近',   lng: 116.990642, lat: 36.666053 },
-    ta:  { label: '泰安站附近',   lng: 117.085942, lat: 36.189943 },
-    qd:  { label: '青岛站附近',   lng: 120.312451, lat: 36.061129 },
-    bj:  { label: '北京南站附近', lng: 116.377205, lat: 39.860215 },
-    jnw: { label: '济南西站附近', lng: 116.891178, lat: 36.664432 }
-  };
   var VALID_TABS = ['all', 'nearby', 'mine', 'added'];
   var NICK_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -629,12 +644,33 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   var limit = PAGE;
   var provLimit = 0;      // 全部车站当前显示到第几个省（0 = 还没算过首屏）
   var provSizes = [];     // 全部车站各省的站数（按 1 省 = 1 页块计算「显示更多」用）
-  var curLoc = { label: '济南站附近', lng: PRESETS.jn.lng, lat: PRESETS.jn.lat };
+  var curLoc = null;          // 当前位置：未定位时为 null（点底部「开始寻找附近的火车站」或走网络定位后才有值）
+  var lastIpPos = null;       // 最近一次网络定位拿到的经纬度（网络定位模式下只用于「本人所在区域」参考，不参与距离计算）
+  function hasLoc() { return !!(curLoc && curLoc.lng != null && curLoc.lat != null); }
+  function reloadNearbyIfLocated(silent) {
+    if (nearMode === 'gps' && hasLoc()) showNearby(curLoc.lng, curLoc.lat, curLoc.label, silent);
+    else if (nearMode === 'ip' && nearCity) showNearbyCity(nearCity, (curLoc && curLoc.label) || ('网络定位：' + nearCity), silent);
+  }
   var nearItems = [];
+  // 未定位时页面 A 的默认清单：全国以省会（含直辖市、自治区首府）城市命名的火车站
+  var CAPITAL_CITIES = ['北京', '天津', '上海', '重庆', '石家庄', '太原', '呼和浩特', '沈阳', '长春', '哈尔滨', '南京', '杭州', '合肥', '福州', '南昌', '济南', '郑州', '武汉', '长沙', '广州', '南宁', '海口', '成都', '贵阳', '昆明', '拉萨', '西安', '兰州', '西宁', '银川', '乌鲁木齐'];
+  function isCapitalStation(st) {
+    var nm = String(st && st.name || '');
+    if (/(铁路局|铁路|\(|（|候检)/.test(nm)) return false;
+    var base = nm.replace(/站$/, '');
+    for (var i = 0; i < CAPITAL_CITIES.length; i++) {
+      var c = CAPITAL_CITIES[i];
+      if (base.indexOf(c) === 0 && (stationProvince(st) === c || stationCity(st) === c)) return true;
+    }
+    return false;
+  }
+  function capitalStations() {
+    return sortAllByFlow(allLibrary().filter(isCapitalStation));
+  }
   var nearCity = '';          // 打卡附近车站：当前定位所在城市（同城全部车站的范围）
   var nearPageOpen = false;   // 页面 A（打卡附近车站）是否打开
   var nearNote = '';
-  var nearMode = 'gps';       // 'gps' = 实时/测试定位（带距离）；'ip' = 未授权定位→网络定位城市（不带距离、不得首卡）
+  var nearMode = 'none';      // 'none' = 还没定位；'gps' = 实时定位（带距离、2 公里内可拿全站首达）；'ip' = 未授权定位→网络定位城市（不带距离、不得全站首达）
   var ckAskStation = null;    // 点打卡后先确认：待打卡的车站
   var ckViewRecordsAfter = false;   // 点「完成打卡并查看记录」：打卡完成后直接展示本站我的打卡记录条
   var ckJumpStation = null;   // 打卡成功后记一下：返回首页时自动切到该站所在大区并闪一下
@@ -647,12 +683,12 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   var lastExcluded = null;
   var toastTimer = null;
   var lastRenderedItems = [];
-  var honorsMap = {};      // 从后端同步的全站首添/首卡表（键为站名规范化 key）
+  var honorsMap = {};      // 从后端同步的全站首添/全站首达表（键为站名规范化 key）
   var ranksMap = {};       // 从后端同步的各站打卡者排位（{ total, my_rank }，键为 name_key）
   var pendingFarStation = null, dupTargetStation = null, confirmOrig = null;
 
-  var pickCenter = { lng: PRESETS.jn.lng, lat: PRESETS.jn.lat };
-  var pickPos = { lng: PRESETS.jn.lng, lat: PRESETS.jn.lat };
+  var pickCenter = { lng: 116.990642, lat: 36.666053 };
+  var pickPos = { lng: 116.990642, lat: 36.666053 };
   var pickGx = 180, pickGy = 85;
   var cPickCenter = { lng: 0, lat: 0 }, cPickPos = { lng: 0, lat: 0 };
 
@@ -1097,15 +1133,13 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     });
   }
 
-  // 网络定位模式：列该城市全部已收录车站 —— 不显示距离、按「全部车站」的默认顺序（sortAllByFlow）、打卡只记日志不得首卡
+  // 网络定位模式：列该城市全部已收录车站 —— 不显示距离、按「全部车站」的默认顺序（sortAllByFlow）、打卡只记日志不得全站首达
   function showNearbyCity(city, label, silent) {
     seq++;
     nearMode = 'ip';
     setTab('nearby');
-    query = ''; document.getElementById('searchInput').value = '';
-    var prevLoc = curLoc;
-    curLoc = { label: label || ('网络定位：' + (city || '')), lng: prevLoc.lng, lat: prevLoc.lat };
-    document.getElementById('currentLocText').textContent = curLoc.label;
+    query = '';
+    curLoc = { label: label || ('网络定位：' + (city || '')), lng: lastIpPos ? lastIpPos.lng : null, lat: lastIpPos ? lastIpPos.lat : null };
     document.getElementById('npLocLabel').textContent = curLoc.label;
     document.getElementById('farBar').hidden = true;
     nearCity = city || '';
@@ -1113,9 +1147,24 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       if (isExcludedLocal(s.name, s.city, s.lng, s.lat)) return false;
       return cityKeyOf(s) === nearCity;
     }));
-    nearNote = '网络定位城市「' + nearCity + '」共 ' + nearItems.length + ' 座（同城全部），未开启定位不显示距离，按与「全部车站」相同的默认顺序排列；打卡只记日志，不产生首卡。';
+    nearNote = '网络定位城市「' + nearCity + '」共 ' + nearItems.length + ' 座（同城全部），未开启定位不显示距离，按与「全部车站」相同的默认顺序排列；打卡只记日志，不产生全站首达。';
     render();
     if (!silent) toast('已按网络定位城市「' + nearCity + '」列出同城 ' + nearItems.length + ' 座车站');
+  }
+
+  // 不用网络定位城市时：回到「还没定位」的默认视图 —— 页面 A 列全国以省会城市命名的火车站（不显示距离）
+  function showCapitalDefault(silent) {
+    seq++;
+    nearMode = 'none';
+    curLoc = null;
+    nearCity = '';
+    nearItems = [];
+    nearNote = '';
+    setTab('nearby');
+    document.getElementById('npLocLabel').textContent = '';
+    document.getElementById('farBar').hidden = true;
+    render();
+    if (!silent) toast('已显示全国以省会城市命名的火车站 ' + capitalStations().length + ' 座（未定位不显示距离；打卡只记日志，不产生全站首达）');
   }
 
   // 我自己添加进库的车站集合（添加记录 ∪ 首添荣誉）
@@ -1131,7 +1180,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     return out;
   }
 
-  // 站名颜色状态：honor＝我持有本站首卡（红）> added＝我自己添加的站（蓝）> onsite＝真的在 2 公里内现场打卡成功（黑）> gray＝默认灰
+  // 站名颜色状态：honor＝我持有本站全站首达（红）> added＝我自己添加的站（蓝）> onsite＝真的在 2 公里内现场打卡成功（黑）> gray＝默认灰
   function nameColorState(name, visits) {
     var h = getHonorFor(name);
     if (h && h.ckIsMe) return 'honor';
@@ -1166,9 +1215,8 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     var mySeq = seq;
     nearMode = 'gps';
     setTab('nearby');
-    query = ''; document.getElementById('searchInput').value = '';
+    query = '';
     curLoc = { label: label, lng: lng, lat: lat };
-    document.getElementById('currentLocText').textContent = label;
     document.getElementById('npLocLabel').textContent = label;
     document.getElementById('farBar').hidden = true;
     // 打卡附近车站＝当前定位所在城市的全部车站（按离定位点由近到远；不再只取公里范围内的几座）
@@ -1206,7 +1254,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       .catch(function () { if (mySeq === seq) render(); });
   }
 
-  // 打卡：每次到访一条 + 2公里软限制（超距只记日志，不抢首卡）
+  // 打卡：每次到访一条 + 2公里软限制（超距只记日志，不抢全站首达）
   function saveNickToServer(val, callback) {
     var prof = curProfile();
     if (prof.nickLocked) {
@@ -1251,7 +1299,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function nickCandBatch() {
     var lib = allLibrary();
     var myCity = '';
-    try { myCity = nearCityFor(curLoc.lng, curLoc.lat) || ''; } catch (e) {}
+    try { if (hasLoc()) myCity = nearCityFor(curLoc.lng, curLoc.lat) || ''; } catch (e) {}
     var myProv = (myCity && CITY_TO_PROV[myCity]) || myCity || '';
     var myRg = myProv ? (regionOfProvince(myProv) || '') : '';
     if (!myRg && regionFilter) myRg = regionFilter;
@@ -1370,7 +1418,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function tryCheckinObj(s) {
     if (!s) return;
     ckAskStation = s;
-    document.getElementById('ckAskText').textContent = '要打卡「' + s.name + '」吗？点「继续打卡」会按你当前位置判断：2 公里内现场打卡得首卡，超出 2 公里只记日志。点「完成打卡并查看记录」会完成打卡，并直接看你在本站的打卡记录。';
+    document.getElementById('ckAskText').textContent = '要打卡「' + s.name + '」吗？点「继续打卡」会按你当前位置判断：2 公里内现场打卡得全站首达，超出 2 公里只记日志。点「完成打卡并查看记录」会完成打卡，并直接看你在本站的打卡记录。';
     document.getElementById('ckAskModal').hidden = false;
   }
 
@@ -1423,9 +1471,12 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     if (!s) return;
     var libHit = findLibraryByName(s.name);
     var target = libHit || s;
-    if (nearMode === 'ip') {
+    if (nearMode !== 'gps' || !hasLoc()) {
       pendingFarStation = target;
-      document.getElementById('farBarText').textContent = '未开启定位（当前按网络定位城市查看），可以给「' + target.name + '」记一条打卡日志，但不会产生首卡（首卡需 2 公里内现场定位打卡）。确定打卡吗？';
+      var noLocTxt = nearMode === 'ip'
+        ? '未开启定位（当前按网络定位城市查看）'
+        : '还没有定位（在「打卡附近车站」点「开始寻找附近的火车站」可获取实时位置）';
+      document.getElementById('farBarText').textContent = noLocTxt + '，可以给「' + target.name + '」记一条打卡日志，但不会产生全站首达（全站首达需 2 公里内现场定位打卡）。确定打卡吗？';
       var barIp = document.getElementById('farBar');
       barIp.hidden = false;
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -1435,7 +1486,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     if (d <= 2000) { doCheckin(target, d); return; }
     pendingFarStation = target;
     var km = d >= 10000 ? Math.round(d / 1000) : (d / 1000).toFixed(1);
-    document.getElementById('farBarText').textContent = '你离「' + target.name + '」大约 ' + km + ' 公里（超出 2 公里）。超距可以记个人日志，但不能拿本站首卡。确定打卡吗？';
+    document.getElementById('farBarText').textContent = '你离「' + target.name + '」大约 ' + km + ' 公里（超出 2 公里）。超距可以记个人日志，但不能拿本站全站首达。确定打卡吗？';
     var bar = document.getElementById('farBar');
     bar.hidden = false;
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1490,7 +1541,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       sbRpc('api_checkin', {
         p_user_key: me, p_secret: curSecret(),
         p_station_id: s.in_library === false ? '' : (s.id || ''), p_station_name: s.name,
-        p_station_lng: s.lng, p_station_lat: s.lat, p_user_lng: curLoc.lng, p_user_lat: curLoc.lat,
+        p_station_lng: s.lng, p_station_lat: s.lat, p_user_lng: hasLoc() ? curLoc.lng : null, p_user_lat: hasLoc() ? curLoc.lat : null,
         p_checked_at: rec.time, p_client_request_id: reqId, p_distance_m: d,
         p_scene_tag: s.building ? '建设中探访' : '运营中', p_over_confirmed: !isOnsiteLocal
       }, 6000).then(function (res) {
@@ -1500,11 +1551,11 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
           loadHonors().then(function () {
             render();
             if (res.body.is_first_checkin) {
-              toast('首卡达成！你是「' + s.name + '」首卡得主，昵称「' + curProfile().nickname + '」已永久锁定归你、不可再改');
+              toast('全站首达达成！你是「' + s.name + '」全站首达得主，昵称「' + curProfile().nickname + '」已永久锁定归你、不可再改');
             } else if (res.body.is_onsite) {
-              toast('已在「' + s.name + '」现场打卡（本站首卡为 ' + (res.body.ck_honor_nick || '其他用户') + '）');
+              toast('已在「' + s.name + '」现场打卡（本站全站首达为 ' + (res.body.ck_honor_nick || '其他用户') + '）');
             } else {
-              toast('已记下这次超距打卡（按规则超距不产生首卡）');
+              toast('已记下这次超距打卡（按规则超距不产生全站首达）');
             }
           });
         } else { applyLocalHonor(); }
@@ -1512,7 +1563,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     } else {
       var wasFirst = isOnsiteLocal && !state.localHonors[keyOf(s.name)];
       applyLocalHonor();
-      if (wasFirst) toast('首卡达成！你是「' + s.name + '」第一位现场打卡的人（离线模拟）');
+      if (wasFirst) toast('全站首达达成！你是「' + s.name + '」第一位现场打卡的人（离线模拟）');
       else toast('已在「' + s.name + '」记录一次打卡');
     }
   }
@@ -1592,18 +1643,18 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
 
     if (serverOnline && target.exId != null) {
       sbRpc('api_exclude_revoke', { p_id: target.exId }, 4000).then(function () {
-        showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+        reloadNearbyIfLocated(true);
         toast('已撤销标记，「' + target.name + '」恢复显示');
       }).catch(function () {
-        showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+        reloadNearbyIfLocated(true);
       });
     } else {
-      showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+      reloadNearbyIfLocated(true);
       toast('已撤销标记，恢复显示');
     }
   }
 
-  // 删除打卡记录（首卡永久归首任，不因删除记录而消失！）
+  // 删除打卡记录（全站首达永久归首任，不因删除记录而消失！）
   function deleteVisit(cid) {
     var me = curUid();
     state.localCheckins.forEach(function (r) { if (r.cid === cid && r.owner === me) r.deleted = true; });
@@ -1613,7 +1664,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     } else {
       render();
     }
-    toast('已删除这条打卡记录；若你持有本站首卡，首卡荣誉仍永久保留');
+    toast('已删除这条打卡记录；若你持有本站全站首达，全站首达荣誉仍永久保留');
   }
 
   // ---------- 添加新车站与首添 ----------
@@ -1766,7 +1817,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       if (!state.localHonors[k]) state.localHonors[k] = { add_nick: curProfile().nickname, add_uid: curUid(), add_time: nowStr(), ck_nick: '', ck_uid: '' };
       save();
       closeInlineAdd();
-      setTab('added'); query = ''; document.getElementById('searchInput').value = '';
+      setTab('added'); query = '';
       render(); flashFirstCard();
       toast('已添加并收录「' + itemData.name + '」，你是本站首添！已记入「添加记录」');
     }
@@ -1812,7 +1863,8 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       var btn = document.getElementById('openAddBtn');
       btn.classList.add('opened'); btn.setAttribute('aria-expanded', 'true'); btn.textContent = '收起添加面板（−）';
       document.getElementById('addErr').hidden = true; document.getElementById('dupBox').hidden = true;
-      pickCenter = { lng: curLoc.lng, lat: curLoc.lat }; updatePin(180, 85);
+      var pc = hasLoc() ? curLoc : { lng: 116.990642, lat: 36.666053 };
+      pickCenter = { lng: pc.lng, lat: pc.lat }; updatePin(180, 85);
       setTimeout(function () { try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 20);
     } else closeInlineAdd();
   }
@@ -1846,11 +1898,6 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
 
   function render() {
     var prof = curProfile();
-    document.getElementById('curAliasLabel').textContent = prof.nickname || '还没起昵称';
-    document.getElementById('curAliasFixed').textContent = prof.alias || '';
-    var lockTag = document.getElementById('nickLockTag');
-    lockTag.className = prof.nickLocked ? 'tag ok' : 'tag lib';
-    lockTag.textContent = prof.nickLocked ? ('已永久锁定' + (prof.lockedByHonor ? '·' + prof.lockedByHonor : '')) : (prof.nickname ? '未锁定·抢到首功即锁' : '待起昵称');
 
     var ni = document.getElementById('nickInput');
     var sb = document.getElementById('saveNickBtn');
@@ -1866,7 +1913,6 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     myAddedKeys = computeMyAddedKeys();
 
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    document.getElementById('clearSearchBtn').hidden = !query;
 
     var notice = document.getElementById('notice'), loadMore = document.getElementById('loadMoreBtn');
     loadMore.hidden = true; notice.hidden = true;
@@ -1881,13 +1927,14 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
 
     var items = [], kind = tab;
     if (tab === 'nearby') {
-      items = nearItems.filter(function (s) {
+      var baseNear = nearMode === 'none' ? capitalStations() : nearItems;
+      items = baseNear.filter(function (s) {
         if (isExcludedLocal(s.name, s.city, s.lng, s.lat)) return false;
         if (!query) return true;
         var q = query.toLowerCase();
         return s.name.toLowerCase().indexOf(q) !== -1 || String(s.city || '').toLowerCase().indexOf(q) !== -1;
       });
-      setListHead('附近的火车站', items.length + ' 座');
+      setListHead(nearMode === 'none' ? '省会城市命名的火车站' : '附近的火车站', items.length + ' 座');
     } else if (tab === 'added') {
       items = getMyAddHistory().filter(function (h) {
         if (!query) return true;
@@ -1900,7 +1947,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     } else {
       if (tab === 'all') items = sortAllByFlow(allLibrary());
       if (tab === 'mine') {
-        // 我的打卡列表：打过卡的车站 ∪ 我持有首卡的车站（即使删掉打卡记录，首卡永久保留的卡也还在！）
+        // 我的打卡列表：打过卡的车站 ∪ 我持有全站首达的车站（即使删掉打卡记录，全站首达永久保留的卡也还在！）
         var map = {};
         myRecs.forEach(function (r) {
           var k = keyOf(r.name);
@@ -1911,7 +1958,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
           var h = hmap[k];
           if (h.ck_uid === curUid() && !map[k]) {
             var lib = findLibraryByName(h.name || k);
-            map[k] = lib ? Object.assign({}, lib) : { id: h.ck_uid + '_' + k, name: k + '站', city: '', lng: curLoc.lng, lat: curLoc.lat, _honorOnly: true };
+            map[k] = lib ? Object.assign({}, lib) : { id: h.ck_uid + '_' + k, name: k + '站', city: '', lng: hasLoc() ? curLoc.lng : 0, lat: hasLoc() ? curLoc.lat : 0, _honorOnly: true };
           }
         });
         items = Object.keys(map).map(function (k) { return map[k]; });
@@ -1926,7 +1973,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       if (tab === 'all' && regionFilter && !query) {
         items = items.filter(function (s) { return regionOfProvince(stationProvince(s)) === regionFilter; });
       }
-      var titles = { all: '全部车站', mine: '我的打卡与首卡荣誉' };
+      var titles = { all: '全部车站', mine: '我的打卡与全站首达荣誉' };
       setListHead(titles[tab] || '车站列表', '共 ' + items.length + ' 座');
     }
 
@@ -1939,15 +1986,24 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     renderNpTop();
     var listEl = document.getElementById(tab === 'all' ? 'list' : 'npList');
     listEl.innerHTML = ''; lastRenderedItems = [];
+    if (tab === 'nearby' && nearMode === 'none') {
+      var defHint = document.createElement('div');
+      defHint.className = 'hint np-def-hint';
+      defHint.id = 'npDefaultHint';
+      defHint.textContent = '还没定位，先列出全国以省会城市命名的火车站；点底部「开始寻找附近的火车站」看你在的城市。';
+      listEl.appendChild(defHint);
+    }
     listEl.classList.toggle('city-mode', tab === 'all');
     if (ckBarStation && !document.getElementById('ckDetailBar').hidden) renderCkBarRows();
     if (items.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'empty';
-      var msg = tab === 'nearby' ? '点上方「刷新」或换个位置重新列出附近车站。' : (tab === 'added' ? '你还没添加过新车站。附近列表标「未收录」的可点「添加」。' : (query ? '没找到匹配的车站。' : '这里还没有记录，去点车站的「打卡」试试抢首卡。'));
+      var msg = tab === 'nearby'
+        ? (query ? '没找到匹配的车站。' : (nearMode === 'none' ? '还没开始寻找。点下面的「开始寻找附近的火车站」，按你当前的位置列出同城车站。' : '这次没有找到同城车站，点「刷新」再试一次。'))
+        : (tab === 'added' ? '你还没添加过新车站。附近列表标「未收录」的可点「添加」。' : (query ? '没找到匹配的车站。' : '这里还没有记录，去点车站的「打卡」试试抢全站首达。'));
       empty.innerHTML = '<p>' + msg + '</p><button type="button" id="emptyAllBtn">' + (nearPageOpen ? '返回全部车站' : '查看全部车站') + '</button>';
       listEl.appendChild(empty);
-      empty.querySelector('#emptyAllBtn').addEventListener('click', function () { query = ''; document.getElementById('searchInput').value = ''; if (nearPageOpen) closeNearbyPage(); else setTabRender('all'); });
+      empty.querySelector('#emptyAllBtn').addEventListener('click', function () { query = ''; if (nearPageOpen) closeNearbyPage(); else setTabRender('all'); });
       return;
     }
 
@@ -2035,24 +2091,109 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     var myRecs = state.localCheckins.filter(function (r) { return r.owner === curUid() && !r.deleted; });
     var stMap = {}; myRecs.forEach(function (r) { stMap[keyOf(r.name)] = true; });
     var nSt = Object.keys(stMap).length, nCk = myRecs.length;
-    var nAdd = getMyAddHistory().length;
-    if (nSt === 0 && nAdd === 0) { box.hidden = true; box.innerHTML = ''; return; }
+    var addItems = getMyAddHistory();
     var html = '';
-    if (nSt > 0) html += '<button type="button" class="np-rec-btn' + (tab === 'mine' ? ' active' : '') + '" data-np-view="mine">我的打卡（' + nSt + ' 站）<span>' + (tab === 'mine' ? '共 ' + nCk + ' 次 · 再点一下回附近车站' : '共 ' + nCk + ' 次 · 点开查看') + '</span></button>';
-    if (nAdd > 0) html += '<button type="button" class="np-rec-btn' + (tab === 'added' ? ' active' : '') + '" data-np-view="added">添加记录（' + nAdd + ' 条）<span>' + (tab === 'added' ? '再点一下回附近车站' : '点开查看我添加的站') + '</span></button>';
+    // 顶部两格统计：点亮 N 座 · 打卡 M 次
+    html += '<div class="np-stats" id="npStats"><div class="np-stat"><b id="npStatLit">' + nSt + '</b><span>点亮（座）</span></div><div class="np-stat"><b id="npStatCk">' + nCk + '</b><span>打卡（次）</span></div></div>';
+    // 我的打卡：默认展开、紧凑纯文本 —— 一行「站名 N 次 · 站名 M 次 …」，按次数多的 / 最近打卡的在前
+    if (nSt > 0) {
+      var cnt = {}, lastT = {}, disp = {};
+      myRecs.forEach(function (r) {
+        var k = keyOf(r.name);
+        cnt[k] = (cnt[k] || 0) + 1;
+        if (!disp[k]) disp[k] = r.name || k;
+        var t = String(r.time || '');
+        if (!lastT[k] || t > lastT[k]) lastT[k] = t;
+      });
+      var ks = Object.keys(cnt).sort(function (a, b) {
+        return (cnt[b] - cnt[a]) || (lastT[b] > lastT[a] ? 1 : lastT[b] < lastT[a] ? -1 : 0);
+      });
+      var segs = ks.map(function (k) { return esc(disp[k]) + ' ' + cnt[k] + ' 次'; });
+      html += '<div class="np-rec-text" id="npMyRecText"><div class="np-rec-head"><b>我的打卡（' + ks.length + ' 站 · 共 ' + nCk + ' 次）</b></div><div class="np-rec-names">' + segs.join(' · ') + '</div></div>';
+    } else {
+      // 还没有打卡记录：给示例效果 + 导引，不空白
+      html += '<div class="np-rec-text np-rec-demo" id="npMyRecText"><div class="np-rec-head"><b>我的打卡（示例）</b></div><div class="np-rec-names">济南站 2 次 · 上海虹桥站 1 次 · 郑州东站 1 次</div><div class="np-rec-guide">示例效果：还没有打卡记录 —— 点下面「开始寻找附近的火车站」，在车站点「打卡」就会记在这里；拿到全站首达后站名还会变红。</div></div>';
+    }
+    // 我添加的车站：有才整块显示（直接列站名），没有就整块不出现
+    if (addItems.length > 0) {
+      var addNames = addItems.map(function (it) { return esc(it.name || ''); }).filter(function (x) { return !!x; });
+      html += '<div class="np-rec-text" id="npMyAdded"><div class="np-rec-head"><b>我添加的车站（' + addItems.length + ' 座）</b></div><div class="np-rec-names">' + addNames.join(' · ') + '</div></div>';
+    }
+    // 分享：单独一行（放在我添加的车站之后、车站清单之前）
+    html += '<button type="button" id="npShareBtn" class="np-share-row">分享我的打卡与全站首达</button>';
     box.innerHTML = html;
     box.hidden = false;
   }
+
+  // ---------- 分享「我的打卡与全站首达荣誉」：个人只读分享链接（?u= 里是随机 share_id，不含身份钥匙）----------
+  function shareHonorCount() {
+    var hm = serverOnline ? honorsMap : (state.localHonors || {}), me = curUid(), c = 0;
+    Object.keys(hm).forEach(function (k) { if (hm[k] && hm[k].ck_uid === me) c++; });
+    return c;
+  }
+  function shareLinkFor(id) {
+    var base = location.href.split('#')[0].split('?')[0];
+    base = base.replace(/[^\/]*$/, '');
+    return base + 'share.html?u=' + encodeURIComponent(id);
+  }
+  function shareOptsFromUI() {
+    return {
+      nick: document.getElementById('shOptNick').checked,
+      stations: document.getElementById('shOptStations').checked,
+      honors: document.getElementById('shOptHonors').checked
+    };
+  }
+  function applyShareOpts(o) {
+    if (!o) return;
+    document.getElementById('shOptNick').checked = o.nick !== false;
+    document.getElementById('shOptStations').checked = o.stations !== false;
+    document.getElementById('shOptHonors').checked = o.honors !== false;
+  }
+  function showShareLink(id) {
+    var box = document.getElementById('shareLinkBox');
+    if (!id) {
+      box.hidden = true;
+      document.getElementById('shareRevokeWrap').hidden = true;
+      document.getElementById('shareLinkInput').value = '';
+      return;
+    }
+    document.getElementById('shareLinkInput').value = shareLinkFor(id);
+    box.hidden = false;
+    document.getElementById('shareRevokeWrap').hidden = false;
+  }
+  function openShareModal() {
+    var myRecs = state.localCheckins.filter(function (r) { return r.owner === curUid() && !r.deleted; });
+    if (!myRecs.length) { toast('还没有打卡记录，先去打卡一座站，就能生成你的分享页了'); return; }
+    var stMap = {}; myRecs.forEach(function (r) { stMap[keyOf(r.name)] = true; });
+    var m = document.getElementById('shareModal');
+    document.getElementById('shareSummary').textContent = '分享内容：' + (curProfile().nickname || '未设置昵称') + ' · ' + Object.keys(stMap).length + ' 站 · 共 ' + myRecs.length + ' 次 · 全站首达 ' + shareHonorCount() + ' 座';
+    document.getElementById('shareErr').hidden = true;
+    document.getElementById('shareGenBtn').textContent = '生成分享链接';
+    document.getElementById('shareGenBtn').disabled = false;
+    showShareLink('');
+    m.hidden = false;
+    sbRpc('api_share_mine', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
+      if (m.hidden) return;
+      if (res.status === 200 && res.body && res.body.ok) {
+        applyShareOpts(res.body.options);
+        if (res.body.active && res.body.share_id) {
+          showShareLink(res.body.share_id);
+          document.getElementById('shareGenBtn').textContent = '更新分享设置';
+        }
+      }
+    }).catch(function () {});
+  }
+  function closeShareModal() { document.getElementById('shareModal').hidden = true; }
 
   function openNearbyPage() {
     nearPageOpen = true;
     document.getElementById('nearbyPage').hidden = false;
     document.getElementById('openNearbyBtn').hidden = true;
-    document.getElementById('npLocLabel').textContent = curLoc.label;
+    document.getElementById('npLocLabel').textContent = curLoc ? curLoc.label : '';
     closeCkBar();
     closeInlineAdd();
     limit = PAGE;
-    if (nearItems.length === 0) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+    if (nearItems.length === 0 && nearMode === 'gps' && hasLoc()) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
     else { setTab('nearby'); render(); }
     var bodyEl = document.getElementById('npBody');
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -2212,25 +2353,12 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   }
 
   document.getElementById('ckDetailClose').addEventListener('click', closeCkBar);
-  (function initSimplifiedTopControls() {
-    var bar = document.getElementById('nearbyCtrlBar');
-    var ps = document.getElementById('presetSelect'), rs = document.getElementById('radiusSelect'), gps = document.getElementById('realGpsBtn');
-    if (bar && ps && rs && gps) {
-      var psLabel = ps.parentElement, rsLabel = rs.parentElement;
-      if (psLabel) {
-        if (psLabel.firstChild && psLabel.firstChild.nodeType === 3) psLabel.firstChild.textContent = '位置';
-        psLabel.className = 'nc-label';
-      }
-      // 打卡附近车站＝当前定位所在城市的全部车站，公里范围筛选已不需要：整项收起（节点保留，旧逻辑不报错）
-      if (rsLabel) { rsLabel.className = 'nc-label'; rsLabel.hidden = true; }
-      bar.appendChild(psLabel);
-      gps.className = 'nc-link';
-      bar.appendChild(gps);
-      var rf = document.createElement('button');
-      rf.type = 'button'; rf.className = 'nc-link'; rf.id = 'nearbyRefreshMini'; rf.textContent = '刷新';
-      rf.addEventListener('click', function () { showNearby(curLoc.lng, curLoc.lat, curLoc.label, false); });
-      bar.appendChild(rf);
-    }
+  // 页面 A 底部栏：长按钮「开始寻找附近的火车站」+ 短按钮「刷新」
+  (function initNearbyCtrlBar() {
+    var startBtn = document.getElementById('ncStartBtn');
+    var refreshBtn = document.getElementById('ncRefreshBtn');
+    if (startBtn) startBtn.addEventListener('click', function () { startFindNearby(); });
+    if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshNearbyNow(); });
   })();
 
   function closeExcludeModal() {
@@ -2293,7 +2421,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     return n;
   }
 
-  // 「全部车站」左下角显示「第X打卡」：表示我是本站第几位打卡者（首卡第1位，按人去重不按次数）；没人打卡过时留空
+  // 「全部车站」左下角显示「第X打卡」：表示我是本站第几位打卡者（全站首达第1位，按人去重不按次数）；没人打卡过时留空
   function myStationRankText(stationName) {
     var k = keyOf(stationName), me = curUid();
     if (serverOnline) {
@@ -2302,7 +2430,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       if (e && e.total > 0) return { text: '未打卡', mine: false };
       return { text: '', mine: false };
     }
-    // 离线兜底：用本地打卡与本地首卡表算同口径排位
+    // 离线兜底：用本地打卡与本地全站首达表算同口径排位
     var userOrder = [];
     var recs = state.localCheckins.filter(function (r) { return !r.deleted && keyOf(r.name) === k; }).sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
     recs.forEach(function (r) { if (userOrder.indexOf(r.owner) === -1) userOrder.push(r.owner); });
@@ -2349,7 +2477,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     } else if (cardKind === 'nearby' && nearMode === 'ip') {
       leftHtml = '<span class="cc-sub">' + esc(stationCity(s) || s.city || '') + '</span>';
     } else if (cardKind === 'mine') {
-      leftHtml = '<span class="cc-sub">首卡仍归你</span>';
+      leftHtml = '<span class="cc-sub">全站首达仍归你</span>';
     } else if (s.city) {
       leftHtml = '<span class="cc-sub">' + esc(s.city) + '</span>';
     } else {
@@ -2406,18 +2534,26 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   });
 
 
-  document.getElementById('presetSelect').addEventListener('change', function (e) {
-    nearMode = 'gps';
-    var p = PRESETS[e.target.value] || PRESETS.jn;
-    curLoc = { label: p.label, lng: p.lng, lat: p.lat };
-    document.getElementById('currentLocText').textContent = p.label;
-    document.getElementById('npLocLabel').textContent = p.label;
-    document.getElementById('farBar').hidden = true;
-  });
-  document.getElementById('nearbyBtn').addEventListener('click', function () { showNearby(curLoc.lng, curLoc.lat, curLoc.label, false); });
+  // 长按钮「开始寻找附近的火车站」：请求实时定位 → 成功按当前位置列同城车站（带距离）；失败/未授权 → 网络定位城市弹窗
+  function startFindNearby() {
+    if (!navigator.geolocation) { askIpCity(); return; }
+    toast('正在获取你的实时位置…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      showNearby(pos.coords.longitude, pos.coords.latitude, '我的实时位置');
+    }, function () { askIpCity(); }, { enableHighAccuracy: true, timeout: 8000 });
+  }
+  // 短按钮「刷新」：网络定位模式重列该城市；实时定位模式重新定位再列；还没定位过 → 等同长按钮
+  function refreshNearbyNow() {
+    if (nearMode === 'ip' && nearCity) {
+      showNearbyCity(nearCity, (curLoc && curLoc.label) || ('网络定位：' + nearCity), false);
+      return;
+    }
+    startFindNearby();
+  }
   document.getElementById('openNearbyBtn').addEventListener('click', openNearbyPage);
   document.getElementById('npBackBtn').addEventListener('click', closeNearbyPage);
   document.getElementById('npTopRecords').addEventListener('click', function (e) {
+    if (e.target.closest('#npShareBtn')) { openShareModal(); return; }
     var b = e.target.closest('button[data-np-view]');
     if (!b) return;
     var v = b.getAttribute('data-np-view');
@@ -2428,24 +2564,77 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     if (v === 'mine') pullServerCheckins().then(function () { loadHonors().then(function () { render(); }); }).catch(function () {});
     if (v === 'added') syncHistoryForCurrent().then(function () { render(); }).catch(function () {});
   });
+  document.getElementById('shareCloseBtn').addEventListener('click', closeShareModal);
+  document.getElementById('shareGenBtn').addEventListener('click', function () {
+    var btn = this, errEl = document.getElementById('shareErr');
+    var oldTxt = btn.textContent;
+    errEl.hidden = true;
+    btn.disabled = true; btn.textContent = '生成中…';
+    sbRpc('api_share_save', { p_user_key: curUid(), p_secret: curSecret(), p_options: shareOptsFromUI() }, 6000).then(function (res) {
+      btn.disabled = false;
+      if (res.status === 200 && res.body && res.body.ok) {
+        showShareLink(res.body.share_id);
+        btn.textContent = '更新分享设置';
+        toast('分享链接已生成，复制发给朋友即可查看');
+      } else {
+        btn.textContent = oldTxt;
+        errEl.textContent = (res.body && res.body.message) || '生成失败，请稍后再试';
+        errEl.hidden = false;
+      }
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = oldTxt;
+      errEl.textContent = '网络未连接，暂时无法生成分享链接';
+      errEl.hidden = false;
+    });
+  });
+  document.getElementById('shareCopyBtn').addEventListener('click', function () {
+    var inp = document.getElementById('shareLinkInput');
+    var val = inp.value || '';
+    if (!val) return;
+    function ok() { toast('分享链接已复制'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(ok, function () { inp.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast(val); } });
+    } else {
+      inp.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { toast(val); }
+    }
+  });
+  document.getElementById('shareRevokeBtn').addEventListener('click', function () {
+    sbRpc('api_share_revoke', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        showShareLink('');
+        document.getElementById('shareGenBtn').textContent = '生成分享链接';
+        document.getElementById('shareErr').hidden = true;
+        toast('已关闭分享，之前的链接立即失效');
+      } else {
+        var errEl = document.getElementById('shareErr');
+        errEl.textContent = (res.body && res.body.message) || '关闭失败，请稍后再试';
+        errEl.hidden = false;
+      }
+    }).catch(function () {
+      var errEl = document.getElementById('shareErr');
+      errEl.textContent = '网络未连接，暂时无法关闭分享';
+      errEl.hidden = false;
+    });
+  });
   document.body.classList.add('has-fab');
 
-  // 未开启 / 拒绝定位：弹「手动选择城市」——问是否用 IP 判断出的所在城市，否则默认北京
+  // 未开启 / 拒绝定位：弹「手动选择城市」——问是否用 IP 判断出的所在城市，否则看全国省会城市命名的火车站
   function askIpCity() {
     toast('未获得定位权限，正在按网络判断所在城市…');
     ipLocate().then(function (ip) {
       var city = '';
-      if (ip) city = nearCityFor(ip.lng, ip.lat) || '';
+      if (ip) { lastIpPos = { lng: ip.lng, lat: ip.lat }; city = nearCityFor(ip.lng, ip.lat) || ''; }
       var useBtn = document.getElementById('ipCityUseBtn');
       var bjBtn = document.getElementById('ipCityBjBtn');
       if (!city) {
-        document.getElementById('ipCityText').textContent = '无法通过网络判断你所在城市。要用默认城市「北京」查看同城全部车站吗？（不显示距离；打卡只记日志、不产生首卡）';
+        document.getElementById('ipCityText').textContent = '无法通过网络判断你所在城市。先看全国以省会城市命名的火车站吗？（不显示距离；打卡只记日志、不产生全站首达）';
         useBtn.hidden = true; useBtn.textContent = ''; useBtn.setAttribute('data-city', '');
-        bjBtn.textContent = '看北京';
+        bjBtn.textContent = '看省会';
       } else {
-        document.getElementById('ipCityText').textContent = '网络定位显示你所在的城市是「' + city + '」。要用「' + city + '」查看同城全部车站吗？不想用就默认看北京。（不显示距离；打卡只记日志、不产生首卡）';
+        document.getElementById('ipCityText').textContent = '网络定位显示你所在的城市是「' + city + '」。要用「' + city + '」查看同城全部车站吗？不想用就先看全国以省会城市命名的火车站。（不显示距离；打卡只记日志、不产生全站首达）';
         useBtn.hidden = false; useBtn.textContent = '用' + city; useBtn.setAttribute('data-city', city);
-        bjBtn.textContent = '默认看北京';
+        bjBtn.textContent = '默认看省会';
       }
       document.getElementById('ipCityModal').hidden = false;
     });
@@ -2458,38 +2647,22 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   });
   document.getElementById('ipCityBjBtn').addEventListener('click', function () {
     closeIpCityModal();
-    showNearbyCity('北京', '网络定位：北京', false);
+    showCapitalDefault(false);
   });
 
-  document.getElementById('realGpsBtn').addEventListener('click', function () {
-    if (!navigator.geolocation) { askIpCity(); return; }
-    toast('正在获取你的实时位置…');
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      curLoc = { label: '我的实时位置', lng: pos.coords.longitude, lat: pos.coords.latitude };
-      document.getElementById('currentLocText').textContent = '我的实时位置';
-      showNearby(curLoc.lng, curLoc.lat, '我的实时位置');
-    }, function () { askIpCity(); }, { enableHighAccuracy: true, timeout: 8000 });
-  });
-  document.getElementById('radiusSelect').addEventListener('change', function () { if (tab === 'nearby') showNearby(curLoc.lng, curLoc.lat, curLoc.label, true); });
 
   document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () {
       var t = b.getAttribute('data-tab');
       closeCkBar();
-      if (t === 'nearby' && nearItems.length === 0) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+      if (t === 'nearby' && nearItems.length === 0 && nearMode === 'gps' && hasLoc()) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
       else { setTab(t); render(); }
       if (t === 'added') syncHistoryForCurrent().then(function () { render(); });
       if (t === 'mine') pullServerCheckins().then(function () { loadHonors().then(function () { render(); }); });
     });
   });
 
-  document.getElementById('searchInput').addEventListener('input', function (e) {
-    query = e.target.value; limit = PAGE; provLimit = 0;
-    if (query.trim() && tab === 'mine') setTab('all');
-    render();
-  });
-  document.getElementById('clearSearchBtn').addEventListener('click', function () { query = ''; document.getElementById('searchInput').value = ''; render(); });
-  document.getElementById('noticeResetBtn').addEventListener('click', function () { query = ''; document.getElementById('searchInput').value = ''; setTab('all'); render(); });
+  document.getElementById('noticeResetBtn').addEventListener('click', function () { query = ''; setTab('all'); render(); });
   document.getElementById('loadMoreBtn').addEventListener('click', function () {
     if (tab === 'all') {
       // 继续往后展开省份：从已显示到的下一个省开始，累计约 PROV_PAGE 座就停（整省不拆开）
@@ -2512,7 +2685,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   document.getElementById('addName').addEventListener('input', checkDuplicateLive);
   document.getElementById('dupGoBtn').addEventListener('click', function () {
     if (!dupTargetStation) return;
-    closeInlineAdd(); setTab('all'); query = dupTargetStation.name; document.getElementById('searchInput').value = query; render(); flashCardByName(query);
+    closeInlineAdd(); setTab('all'); query = dupTargetStation.name; render(); flashCardByName(query);
   });
 
   document.getElementById('pickSvg').addEventListener('click', function (e) {
@@ -2541,7 +2714,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     pendingFarStation = null;
     document.getElementById('farBar').hidden = true;
     if (!s) return;
-    var d = nearMode === 'ip' ? 50000 : Math.round(distM(curLoc.lat, curLoc.lng, s.lat, s.lng));
+    var d = (nearMode !== 'gps' || !hasLoc()) ? 50000 : Math.round(distM(curLoc.lat, curLoc.lng, s.lat, s.lng));
     doCheckin(s, d);
   });
   document.getElementById('farCancelBtn').addEventListener('click', function () { ckViewRecordsAfter = false; pendingFarStation = null; document.getElementById('farBar').hidden = true; });
@@ -2902,7 +3075,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       if (h === 'all') { if (nearPageOpen) closeNearbyPage(); else { setTab('all', true); render(); } toggleHash('all'); }
       else {
         if (!nearPageOpen) { nearPageOpen = true; document.getElementById('nearbyPage').hidden = false; document.getElementById('openNearbyBtn').hidden = true; }
-        if (h === 'nearby' && nearItems.length === 0) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
+        if (h === 'nearby' && nearItems.length === 0 && nearMode === 'gps' && hasLoc()) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
         else { setTab(h, true); render(); }
       }
     }
