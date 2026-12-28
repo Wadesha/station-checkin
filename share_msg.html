@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>一条发言 · 车站随便聊 · 火车站打卡</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
+    --border: #e5e7eb; --accent: #c8372d; --accent-soft: #fdf1f0; --accent-border: #f3c7c3;
+    --blue: #24568c; --blue-soft: #eef5ff; --blue-line: #cfe0f6;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  .page { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 16px 14px 36px; }
+  @media (min-width: 520px) { .page { margin: 20px auto; border-radius: 20px; box-shadow: 0 8px 28px rgba(20,25,35,0.08); padding: 22px 20px 32px; } }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .brand { font-size: 13px; color: var(--muted); }
+  .brand b { color: var(--accent); }
+  .go-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 14px; margin-bottom: 12px; }
+  .fm-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .fm-author { font-size: 13px; font-weight: 600; color: var(--blue); word-break: break-all; }
+  .fm-quote { margin-top: 10px; padding: 6px 9px; background: #eef0f4; border-radius: 6px; font-size: 12px; color: #6b7280; line-height: 1.5; }
+  .fm-quote b { color: #4b5563; font-weight: 600; }
+  .fm-text { margin-top: 10px; font-size: 15.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .fm-text a, .fm-quote a { color: var(--blue); text-decoration: underline; word-break: break-all; }
+  .fm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .fm-tag { border: 1px solid #dbe4f0; background: #f3f7fd; color: var(--blue); border-radius: 999px; padding: 2px 9px; font-size: 11.5px; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .cta { display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; border-radius: 24px; padding: 12px 16px; box-shadow: 0 8px 22px rgba(200,55,45,0.28); margin-top: 4px; }
+  .cta:active { opacity: 0.9; }
+  .cta-sub { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+  .state { text-align: center; padding: 44px 14px; color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+  .state .big { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .state a { display: inline-block; margin-top: 14px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 8px 16px; text-decoration: none; font-size: 13px; }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top-bar">
+    <span class="brand"><b>火车站打卡</b> · 车站随便聊</span>
+    <a class="go-btn" href="./index.html">去随便聊</a>
+  </div>
+
+  <div id="stateBox" class="card state">
+    <div><span class="spin"></span>正在打开分享…</div>
+  </div>
+
+  <div id="shareBody" hidden>
+    <section class="card">
+      <div class="fm-meta">
+        <span class="fm-author" id="msgAuthor"></span>
+        <span id="msgTime"></span>
+      </div>
+      <div class="fm-quote" id="msgQuote" hidden></div>
+      <div class="fm-text" id="msgText"></div>
+      <div class="fm-tags" id="msgTags"></div>
+    </section>
+
+    <a class="cta" href="./index.html">也来「车站随便聊」说两句 →</a>
+    <div class="cta-sub">只读分享页 · 这条发言由作者公开分享，删除后链接立即失效</div>
+  </div>
+</main>
+<script>
+(function () {
+  var SB_URL = 'https://bkcfqnhlaviuhdeobxrv.supabase.co';
+  var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function linkifyText(s) {
+    return esc(s).replace(/(https?:\/\/[^\s<>"']+)/gi, function (u) {
+      var m = u.match(/^(.*?)([.,;:!?)\]]*)$/);
+      return '<a href="' + m[1] + '" target="_blank" rel="noopener noreferrer nofollow">' + m[1] + '</a>' + m[2];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function rpc(fn, payload) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+      body: JSON.stringify(payload || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json().then(function (j) { clearTimeout(t); return { status: r.status, body: j }; }); });
+  }
+  function showState(html) {
+    $('shareBody').hidden = true;
+    var box = $('stateBox');
+    box.hidden = false;
+    box.innerHTML = html;
+  }
+  function showNotFound(msg) {
+    showState('<div class="big">' + esc(msg || '这条发言不存在，或已被作者删除') + '</div>' +
+      '<div>可以请对方重新分享，或来公共流里聊聊。</div>' +
+      '<a href="./index.html">去「火车站打卡」看看</a>');
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) +
+      ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('m') || ''; } catch (e) {}
+  if (!id) { showNotFound('缺少分享编号'); return; }
+
+  rpc('api_forum_message_get', { p_share_id: id }).then(function (res) {
+    if (!(res.status === 200 && res.body && res.body.ok && res.body.item)) {
+      showNotFound((res.body && res.body.message) || '这条发言不存在，或已被作者删除');
+      return;
+    }
+    var m = res.body.item;
+    document.title = '一条发言 · 车站随便聊 · 火车站打卡';
+    $('msgAuthor').textContent = m.author_name || '';
+    $('msgTime').textContent = fmtTime(m.created_at);
+    if (m.reply_quote) {
+      $('msgQuote').hidden = false;
+      $('msgQuote').innerHTML = '<b>@' + esc(m.reply_to_author || '') + '</b>：' + linkifyText(m.reply_quote);
+    }
+    $('msgText').innerHTML = linkifyText(m.body || '');
+    var tags = Array.isArray(m.tags) ? m.tags : [];
+    $('msgTags').innerHTML = tags.map(function (t) { return '<span class="fm-tag">#' + esc(t) + '</span>'; }).join('');
+    $('stateBox').hidden = true;
+    $('shareBody').hidden = false;
+  }).catch(function () {
+    showState('<div class="big">网络连接失败</div><div>暂时无法打开分享页，请检查网络后再刷新试试。</div>');
+  });
+})();
+</script>
+</body>
+</html>

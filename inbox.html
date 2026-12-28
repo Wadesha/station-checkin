@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<title>站内信 · 火车站打卡</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#6b7280; --border:#e5e7eb; --accent:#c8372d; --accent-soft:#fdf1f0; --accent-border:#f3c7c3; --blue:#24568c; --blue-soft:#eef5ff; --blue-line:#cfe0f6; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.55; }
+  .page { max-width:640px; margin:0 auto; min-height:100vh; padding:14px 14px 34px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .top h1 { font-size:18px; margin:0; }
+  .top a, .top button { border:1px solid var(--border); background:#fff; color:var(--text); border-radius:8px; padding:5px 11px; font-size:12.5px; text-decoration:none; cursor:pointer; }
+  .badge { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:999px; background:var(--accent); color:#fff; font-size:11px; text-align:center; margin-left:5px; vertical-align:1px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tab { flex:1; border:1px solid var(--border); background:#fff; color:var(--muted); border-radius:9px; padding:8px; font-size:13.5px; cursor:pointer; }
+  .tab.on { background:var(--accent-soft); border-color:var(--accent-border); color:var(--accent); font-weight:700; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px; margin-bottom:10px; }
+  .meta { font-size:12px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; }
+  .body-text { margin-top:7px; font-size:14px; white-space:pre-wrap; word-break:break-word; }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:4px; }
+  .btn { border:1px solid var(--accent-border); background:var(--accent-soft); color:var(--accent); border-radius:8px; padding:5px 10px; font-size:12px; text-decoration:none; cursor:pointer; display:inline-block; }
+  .btn.blue { border-color:var(--blue-line); background:var(--blue-soft); color:var(--blue); }
+  .btn.gray { border-color:var(--border); background:#fff; color:var(--muted); }
+  .peer { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+  .peer:hover { background:#fafbfc; }
+  .peer.on { border-color:var(--accent-border); background:var(--accent-soft); }
+  .thread-msg { border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:8px; max-width:88%; }
+  .thread-msg.mine { margin-left:auto; background:var(--accent-soft); border-color:var(--accent-border); }
+  .reply-row { display:flex; gap:7px; margin-top:10px; }
+  .reply-row input { flex:1; min-width:0; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13.5px; font-family:inherit; outline:none; }
+  .reply-row button { border:none; background:var(--accent); color:#fff; border-radius:8px; padding:0 16px; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .state { text-align:center; padding:36px 14px; color:var(--muted); font-size:13.5px; }
+  .state a { display:inline-block; margin-top:12px; color:var(--accent); }
+  .empty { text-align:center; color:var(--muted); padding:24px; font-size:13px; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); max-width:calc(100vw - 32px); background:rgba(29,33,41,.93); color:#fff; font-size:13px; padding:9px 14px; border-radius:10px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:99; text-align:center; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top">
+    <h1>站内信<span id="unreadBadge" class="badge" hidden>0</span></h1>
+    <div><button type="button" id="readAllBtn">全部标已读</button> <a href="./index.html">回首页</a></div>
+  </div>
+  <div id="stateBox" class="card state">正在加载站内信…</div>
+  <div id="mainBody" hidden>
+    <div class="tabs">
+      <button type="button" id="tabNotif" class="tab on">回复提醒</button>
+      <button type="button" id="tabDm" class="tab">私信</button>
+    </div>
+    <section id="paneNotif"><div id="notifList"></div></section>
+    <section id="paneDm" hidden>
+      <div class="card" style="padding:10px">
+        <button type="button" id="dmAdminBtn" class="btn blue">联系管理员客服</button>
+        <button type="button" id="dmBackBtn" class="btn gray" hidden>← 返回会话列表</button>
+      </div>
+      <div id="peerList"></div>
+      <div id="threadBox" hidden>
+        <div class="card"><div class="meta" id="threadTitle"></div><div id="threadMsgs" style="margin-top:10px"></div>
+          <div class="reply-row"><input id="dmInput" type="text" maxlength="500" placeholder="写点什么…（Enter 发送）"><button type="button" id="dmSendBtn">发送</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://bkcfqnhlaviuhdeobxrv.supabase.co';
+  var SB_KEY = 'sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5';
+  var ID_KEY = 'station-grabnick-identities-v1';
+  var me = '', secret = '', notifications = [], dms = [], peer = '';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+  function rpc(fn, payload) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+      body: JSON.stringify(payload || {})
+    }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); });
+  }
+  function showState(html) { $('mainBody').hidden = true; $('stateBox').hidden = false; $('stateBox').innerHTML = html; }
+
+  function boot() {
+    var st = { currentUid: '', map: {} };
+    try { st = JSON.parse(localStorage.getItem(ID_KEY) || '{}'); } catch (e) {}
+    st.map = st.map || {};
+    var p = st.map[st.currentUid] ? st.map[st.currentUid] : {};
+    rpc('api_ensure_profile', { p_user_key: p.uid || '', p_secret: p.secret || '' }).then(function (res) {
+      var b = res.body || {};
+      if (res.status === 200 && b.ok) {
+        me = b.user_key; secret = b.secret || p.secret || '';
+        var authed = !!(b.login_code_set && b.pin_set) || !!p.authed;
+        st.currentUid = me; st.map[me] = { uid: me, nickname: b.nickname || '', secret: secret, authed: authed, phone: p.phone || '' };
+        try { localStorage.setItem(ID_KEY, JSON.stringify(st)); } catch (e) {}
+        if (!authed) { showState('请先在首页「我的」页设置手机号和 PIN 后再使用站内信。<div><a href="./index.html">去首页 →</a></div>'); return; }
+        loadInbox();
+      } else showState('身份核验失败，请回首页重新登录。<div><a href="./index.html">去首页 →</a></div>');
+    }).catch(function () { showState('网络连接失败，请检查网络后刷新。'); });
+  }
+
+  function loadInbox() {
+    rpc('api_forum_inbox', { p_user_key: me, p_secret: secret }).then(function (res) {
+      var b = res.body || {};
+      if (res.status === 404) { showState('云端公共流表还没建好（补丁 12 未执行）。请先在 Supabase SQL Editor 执行 supabase_patch_12.sql 后再刷新。'); return; }
+      if (!(res.status === 200 && b.ok)) { showState('加载失败：' + esc(b.message || '请稍后重试')); return; }
+      notifications = b.notifications || []; dms = b.dms || [];
+      var badge = $('unreadBadge');
+      badge.hidden = !(b.unread > 0); badge.textContent = b.unread;
+      $('stateBox').hidden = true; $('mainBody').hidden = false;
+      renderNotifs(); renderPeers(); if (peer) renderThread();
+    }).catch(function () { showState('网络连接失败，请刷新重试。'); });
+  }
+
+  function renderNotifs() {
+    $('notifList').innerHTML = notifications.length ? notifications.map(function (n) {
+      var link = n.kind === 'reply' && n.ref_share_id
+        ? '<div style="margin-top:8px"><a class="btn" href="./share_msg.html?m=' + encodeURIComponent(n.ref_share_id) + '">查看这条回复 →</a></div>'
+        : '<div style="margin-top:8px"><button type="button" class="btn gray" data-godm="1">去私信查看</button></div>';
+      return '<div class="card">' +
+        '<div class="meta">' + (n.read ? '' : '<span class="dot"></span>') +
+        '<span><b>' + esc(n.actor_name || '有人') + '</b> ' + (n.kind === 'reply' ? '回复了你的发言' : '给你发了私信') + '</span>' +
+        '<span>' + esc(n.created_at || '') + '</span></div>' +
+        '<div class="body-text">' + esc(n.body || '') + '</div>' + link + '</div>';
+    }).join('') : '<div class="card empty">还没有回复提醒。去「车站随便聊」发言，有人回复时这里会有直达链接。</div>';
+  }
+
+  function peers() {
+    var map = {};
+    dms.forEach(function (d) {
+      var k = d.from_key === me ? d.to_key : d.from_key;
+      if (!map[k]) map[k] = { key: k, name: d.from_key === me ? d.to_name : d.from_name, last: d.body, time: d.created_at, unread: false };
+      if (d.to_key === me && !d.read) map[k].unread = true;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+  }
+
+  function renderPeers() {
+    var ps = peers();
+    $('peerList').innerHTML = ps.length ? ps.map(function (p) {
+      return '<div class="card peer' + (peer === p.key ? ' on' : '') + '" data-peer="' + esc(p.key) + '">' +
+        '<div><b>' + (p.unread ? '<span class="dot"></span>' : '') + esc(p.name || p.key) + '</b>' +
+        '<div class="meta" style="margin-top:3px">' + esc(String(p.last || '').slice(0, 50)) + '</div></div>' +
+        '<span class="meta">' + esc(p.time || '') + '</span></div>';
+    }).join('') : '<div class="card empty">还没有私信。可以点上方「联系管理员客服」，或在聊天页点某条发言的「私信」。</div>';
+  }
+
+  function renderThread() {
+    var msgs = dms.filter(function (d) { return (d.from_key === me && d.to_key === peer) || (d.to_key === me && d.from_key === peer); })
+      .sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
+    var pname = peer === 'admin' ? '管理员客服' : (msgs.length ? (msgs[msgs.length - 1].from_key === me ? msgs[msgs.length - 1].to_name : msgs[msgs.length - 1].from_name) : peer);
+    $('threadTitle').innerHTML = '与 <b>' + esc(pname || peer) + '</b> 的私信';
+    $('threadMsgs').innerHTML = msgs.length ? msgs.map(function (d) {
+      return '<div class="thread-msg' + (d.from_key === me ? ' mine' : '') + '">' +
+        '<div class="meta">' + esc(d.from_key === me ? '我' : (d.from_name || d.from_key)) + ' · ' + esc(d.created_at || '') + '</div>' +
+        '<div class="body-text">' + esc(d.body || '') + '</div></div>';
+    }).join('') : '<div class="empty">还没有对话，发第一句吧。</div>';
+  }
+
+  function openPeer(k) {
+    peer = k;
+    $('peerList').hidden = true; $('threadBox').hidden = false; $('dmBackBtn').hidden = false;
+    renderThread();
+  }
+  function showPeerList() {
+    peer = ''; $('peerList').hidden = false; $('threadBox').hidden = true; $('dmBackBtn').hidden = true;
+    renderPeers();
+  }
+
+  function sendDm() {
+    var body = ($('dmInput').value || '').trim();
+    if (!body || !peer) { toast('先写内容'); return; }
+    rpc('api_forum_dm_send', {
+      p_user_key: me, p_secret: secret, p_body: body,
+      p_to_key: peer, p_target_share_id: ''
+    }).then(function (r) {
+      if (r.body && r.body.ok) { $('dmInput').value = ''; loadInbox(); }
+      else toast(r.body.message || '发送失败');
+    }).catch(function () { toast('网络异常，发送失败'); });
+  }
+
+  $('readAllBtn').addEventListener('click', function () {
+    rpc('api_forum_inbox_read', { p_user_key: me, p_secret: secret }).then(function (r) {
+      if (r.body && r.body.ok) { toast('已全部标已读'); loadInbox(); }
+    }).catch(function () { toast('网络异常'); });
+  });
+  $('tabNotif').addEventListener('click', function () { $('tabNotif').classList.add('on'); $('tabDm').classList.remove('on'); $('paneNotif').hidden = false; $('paneDm').hidden = true; });
+  $('tabDm').addEventListener('click', function () { $('tabDm').classList.add('on'); $('tabNotif').classList.remove('on'); $('paneDm').hidden = false; $('paneNotif').hidden = true; });
+  $('notifList').addEventListener('click', function (e) { if (e.target.closest('[data-godm]')) { $('tabDm').click(); showPeerList(); } });
+  $('peerList').addEventListener('click', function (e) { var c = e.target.closest('[data-peer]'); if (c) openPeer(c.getAttribute('data-peer')); });
+  $('dmBackBtn').addEventListener('click', showPeerList);
+  $('dmAdminBtn').addEventListener('click', function () { openPeer('admin'); });
+  $('dmSendBtn').addEventListener('click', sendDm);
+  $('dmInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendDm(); } });
+  boot();
+})();
+</script>
+</body>
+</html>

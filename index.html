@@ -33,6 +33,9 @@
     .inline-bar.blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
     .inline-bar.far { background: var(--accent-soft); border-color: var(--accent-border); color: #8f241b; }
     #farBar { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 480px; margin: 0; z-index: 160; box-shadow: 0 -6px 24px rgba(20,28,45,.18); }
+    #netBar { position: fixed; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 480px; margin: 0; z-index: 165; box-shadow: 0 -6px 24px rgba(20,28,45,.18); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #netBarText { flex: 1; min-width: 0; }
+    #netRefreshBtn { flex: 0 0 auto; }
     .inline-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
     .ibtn { border-radius: 7px; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border: 1px solid transparent; white-space: nowrap; }
     .ibtn.main { background: var(--accent); color: #fff; }
@@ -99,6 +102,7 @@
     /* 登录弹层：浏览不用登录；打卡/写数据前从底部滑出分步向导（手机号 → PIN；新用户多一步再输一遍 PIN） */
     .lg-mask { position: fixed; inset: 0; background: rgba(15,23,42,.42); z-index: 9998; display: flex; align-items: flex-end; justify-content: center; }
     .lg-sheet { width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0; padding: 9px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,.22); max-height: 92vh; overflow-y: auto; }
+    .ck-post-sheet { width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0; padding: 9px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,.22); max-height: 92vh; overflow-y: auto; }
     .lg-grab { width: 36px; height: 4px; border-radius: 3px; background: #d7dbe2; margin: 0 auto 9px; }
     .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .lg-head b { font-size: 17px; font-weight: 700; }
@@ -252,13 +256,22 @@
 
     /* 车站纯聊天留言板（无版块无标题，纯内容流 + 底部输入框） */
     .forum-mask { position: fixed; inset: 0; background: rgba(15, 20, 30, 0.5); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 10px; }
-    .forum-page { width: 100%; max-width: 680px; height: 90vh; max-height: 840px; background: #f7f8fa; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,0.26); }
+    .forum-page { position: relative; width: 100%; max-width: 680px; height: 90vh; max-height: 840px; background: #f7f8fa; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,0.26); }
     @media (max-width: 520px) { .forum-mask { padding: 0; } .forum-page { height: 100%; max-height: none; border-radius: 0; max-width: 100%; } }
     .fp-header { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 16px; flex-shrink: 0; }
     .fp-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .fp-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--text); word-break: break-word; }
-    .fp-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .fp-sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .fp-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .fp-mini-link { border: none; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 5px 2px; white-space: nowrap; }
+    .fp-mini-link:hover { text-decoration: underline; }
     .fp-close { border: 1px solid var(--border); background: #f7f8fa; color: var(--text); border-radius: 8px; padding: 5px 12px; font-size: 13px; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .fp-demo-bar { margin-top: 8px; font-size: 12px; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 6px; padding: 6px 9px; line-height: 1.5; }
+    .fp-view-bar { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fp-view-chip { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+    .fp-view-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+    .fp-view-chip.inbox-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .fp-inbox-badge { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; text-align: center; }
 
     .fp-body { flex: 1; overflow-y: auto; padding: 12px 16px 18px; }
     .fm-item { padding: 10px 0; border-bottom: 1px solid #eceef1; }
@@ -273,6 +286,36 @@
     .fm-quote { margin-top: 6px; padding: 5px 9px; background: #eef0f4; border-radius: 6px; font-size: 12px; color: #6b7280; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .fm-quote b { color: #4b5563; font-weight: 600; }
     .fm-text { margin-top: 5px; font-size: 14.5px; line-height: 1.65; color: #1f2937; white-space: pre-wrap; word-break: break-word; }
+    .fm-text a, .fm-quote a { color: var(--blue); text-decoration: underline; word-break: break-all; }
+    .fm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .fm-tag { border: 1px solid #dbe4f0; background: #f3f7fd; color: #2b4c7e; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; cursor: pointer; }
+    .fm-tag.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .fp-filter-bar { margin-top: 8px; font-size: 12px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 6px; padding: 5px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fp-filter-clear { border: none; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+    .fm-actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .fm-vote-btn { border: 1px solid var(--border); background: #fff; color: #8a94a6; border-radius: 999px; padding: 1px 7px; font-size: 11.5px; cursor: pointer; }
+    .fm-vote-btn.active-up { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+    .fm-vote-btn.active-down { color: var(--blue); border-color: var(--blue-line); background: var(--blue-soft); }
+    .fm-share-btn, .fm-del-btn, .fm-report-btn, .fm-admin-btn { border: none; background: transparent; color: #8a94a6; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+    .fm-share-btn:hover, .fm-report-btn:hover { color: var(--accent); }
+    .fm-del-btn:hover, .fm-del-btn.confirm, .fm-admin-btn:hover, .fm-admin-btn.confirm { color: #b91c1c; }
+    .fm-demo-author { color: #9ca3af; font-weight: 500; }
+    .fm-local-badge { font-size: 10.5px; border-radius: 4px; padding: 0 5px; line-height: 1.6; color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-line); }
+    .fp-more-btn { display: block; width: 100%; border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 8px; padding: 9px; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
+    .fp-admin-panel { background: #fff; border-top: 1px solid var(--border); padding: 10px 12px 12px; flex-shrink: 0; max-height: 46vh; overflow-y: auto; }
+    .fp-admin-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: #b91c1c; margin-bottom: 8px; }
+    .fp-admin-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .fp-admin-input { flex: 1; min-width: 140px; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 13px; outline: none; font-family: inherit; }
+    .fp-admin-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 6px 9px; font-size: 12px; cursor: pointer; }
+    .fp-admin-btn.confirm { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .fp-admin-note { font-size: 11.5px; color: var(--muted); margin-top: 7px; line-height: 1.5; }
+    .fp-banned-list { margin-top: 6px; font-size: 11.5px; color: var(--muted); word-break: break-all; line-height: 1.6; }
+    .fp-report-sheet { position: absolute; inset: 0; background: rgba(15,20,30,0.45); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .fp-report-card { width: 100%; max-width: 420px; background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
+    .fp-report-card textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; font-family: inherit; }
+    .fp-report-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+    .fp-report-item b { color: var(--text); }
+    .fp-report-acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 
     .fp-input-area { background: #fff; border-top: 1px solid var(--border); padding: 10px 12px 12px; flex-shrink: 0; }
     .fp-reply-bar { font-size: 12px; color: var(--muted); background: #f3f4f6; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -305,6 +348,9 @@
     /* 首页底部固定按钮：打卡附近车站 */
     .fab-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 95; width: calc(100% - 28px); max-width: 452px; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
     .fab-bar > * { pointer-events: auto; }
+    .inbox-fab { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; color: #6b7280; box-shadow: 0 4px 12px rgba(20,25,35,0.12); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; }
+    .inbox-fab:hover { border-color: var(--accent); color: var(--accent); }
+    .inbox-fab-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; border: 1.5px solid #fff; }
     .nearby-fab { flex: 1; min-width: 0; height: 48px; border: none; border-radius: 24px; background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 8px 22px rgba(200,55,45,0.32); }
     .nearby-fab:active { opacity: 0.9; }
     .fab-avatar { width: 44px; height: 44px; background: #fff; border: 1.5px solid var(--border); border-radius: 50%; color: #6b7280; box-shadow: 0 4px 12px rgba(20,25,35,0.12); }
@@ -366,6 +412,12 @@
       <button type="button" class="ibtn main" id="excludeUndoBtn">撤销标记</button>
       <button type="button" class="ibtn ghost" id="excludeCloseBtn">知道了</button>
     </div>
+  </div>
+
+  <!-- 网络连接异常提示条（离线禁打，需点刷新恢复） -->
+  <div id="netBar" class="inline-bar far" hidden>
+    <span id="netBarText">网络连接异常，暂时无法打卡，请点「刷新」恢复后再操作</span>
+    <button type="button" class="ibtn ghost" id="netRefreshBtn">刷新</button>
   </div>
 
   <!-- 超 2 公里软限制内联确认条 -->
@@ -445,6 +497,10 @@
     <button type="button" id="npBackBtn" class="np-back" aria-label="返回全部车站">‹ 返回</button>
     <strong class="np-title">打卡附近车站</strong>
     <span class="np-loc" id="npLocLabel"></span>
+    <button type="button" id="npInboxBtn" class="inbox-fab" style="width:36px;height:36px" title="站内信" aria-label="站内信">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span id="npInboxBadge" class="inbox-fab-badge" hidden></span>
+    </button>
     <button type="button" id="npAvatarBtn" class="top-avatar-btn np-avatar" title="我的身份与设置" aria-label="我的身份与设置">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="currentColor"></path></svg>
     </button>
@@ -513,6 +569,10 @@
 </div>
 <!-- 首页底部固定按钮：打开页面 A -->
 <div class="fab-bar">
+  <button type="button" id="inboxFabBtn" class="inbox-fab" title="站内信" aria-label="站内信">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <span id="inboxFabBadge" class="inbox-fab-badge" hidden></span>
+  </button>
   <button type="button" id="openNearbyBtn" class="nearby-fab">打卡附近车站</button>
   <button type="button" id="topAvatarBtn" class="top-avatar-btn fab-avatar" title="我的身份与设置" aria-label="我的身份与设置">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="currentColor"></path></svg>
@@ -586,17 +646,32 @@
   <div class="forum-page" role="dialog" aria-modal="true" aria-labelledby="forumBoardTitle">
     <div class="fp-header">
       <div class="fp-head-row">
-        <h2 id="forumBoardTitle" class="fp-title">车站闲聊</h2>
+        <h2 id="forumBoardTitle" class="fp-title">车站随便聊</h2>
         <div class="fp-head-actions">
+          <button type="button" id="boardAdminBtn" class="fp-mini-link" hidden>管理</button>
+          <button type="button" id="forumRefreshBtn" class="fp-mini-link" hidden>刷新</button>
           <button type="button" id="boardCheckinBtn" class="fp-mini-link">打卡</button>
           <button type="button" id="forumCloseBtn" class="fp-close">关闭</button>
         </div>
       </div>
-      <div class="fp-sub" id="forumBoardSub">问路、换乘、现场情况，随便聊（演示内容，发言保存在本机）</div>
+      <div class="fp-sub" id="forumBoardSub">全站共用 · 从某个车站进来发言会自动带上车站 / 城市 / 省份标签</div>
+      <div id="boardDemoBar" class="fp-demo-bar" hidden>云端公共流未连接 · 当前内容只保存在本机，发言不会同步给其他人</div>
       <div id="boardCkHint" class="fp-ck-hint" hidden></div>
+      <div id="boardFilterBar" class="fp-filter-bar" hidden>
+        <span id="boardFilterText"></span>
+        <button type="button" id="boardFilterClear" class="fp-filter-clear">清除筛选</button>
+      </div>
+      <div id="boardViewBar" class="fp-view-bar" hidden>
+        <button type="button" id="boardOnlyMineBtn" class="fp-view-chip">只看我发的</button>
+        <button type="button" id="boardSortBtn" class="fp-view-chip">最新</button>
+        <button type="button" id="boardExportMineBtn" class="fp-view-chip">导出我的</button>
+        <button type="button" id="boardDelMyAllBtn" class="fp-view-chip">删我全部</button>
+        <a href="./inbox.html" class="fp-view-chip inbox-link">站内信<span id="boardInboxBadge" class="fp-inbox-badge" hidden></span></a>
+      </div>
     </div>
     <div id="forumScrollBody" class="fp-body">
       <div id="forumMsgList"></div>
+      <div id="boardMoreWrap" hidden><button type="button" id="boardMoreBtn" class="fp-more-btn">加载更多</button></div>
     </div>
     <div class="fp-input-area">
       <div id="replyHintBar" class="fp-reply-bar" hidden>
@@ -606,6 +681,56 @@
       <div class="fp-input-row">
         <textarea id="msgInput" class="fp-textarea" rows="1" maxlength="500" placeholder="说点什么…（Enter 发送）"></textarea>
         <button type="button" id="sendMsgBtn" class="fp-send-btn">发送</button>
+      </div>
+    </div>
+    <div id="boardAdminPanel" class="fp-admin-panel" hidden>
+      <div class="fp-admin-head"><span>管理员工具</span><button type="button" id="adminCloseBtn" class="fp-reply-x" aria-label="收起管理">×</button></div>
+      <div class="fp-admin-row">
+        <input id="adminUidInput" class="fp-admin-input" type="text" placeholder="目标用户 ID（user_key）" autocomplete="off">
+        <button type="button" id="adminDelUserBtn" class="fp-admin-btn">删该 ID 全部帖子</button>
+        <button type="button" id="adminBanBtn" class="fp-admin-btn">禁言</button>
+        <button type="button" id="adminUnbanBtn" class="fp-admin-btn">解禁</button>
+      </div>
+      <div class="fp-admin-note">删帖 / 删该 ID 全部帖子 / 禁言均需再点一次确认；删除后对应单条分享链接立即失效。</div>
+      <div id="adminBannedList" class="fp-banned-list"></div>
+      <div style="margin-top:8px"><a href="./admin.html" class="fp-mini-link">举报处理后台 →</a></div>
+    </div>
+    <div id="reportSheet" class="fp-report-sheet" hidden>
+      <div class="fp-report-card">
+        <div class="fp-admin-head"><span>举报这条发言</span><button type="button" id="reportCancelBtn" class="fp-reply-x" aria-label="取消举报">×</button></div>
+        <div class="fp-admin-note" id="reportTargetHint"></div>
+        <textarea id="reportReasonInput" class="fp-admin-input" rows="2" maxlength="200" placeholder="可选：简要说明举报原因（最多 200 字）"></textarea>
+        <div class="fp-admin-row" style="margin-top:8px">
+          <button type="button" id="reportSubmitBtn" class="fp-admin-btn">提交举报</button>
+        </div>
+      </div>
+    </div>
+    <div id="dmSheet" class="fp-report-sheet" hidden>
+      <div class="fp-report-card">
+        <div class="fp-admin-head"><span>给这位用户发私信</span><button type="button" id="dmCancelBtn" class="fp-reply-x" aria-label="取消私信">×</button></div>
+        <div class="fp-admin-note" id="dmTargetHint"></div>
+        <textarea id="dmTextInput" class="fp-admin-input" rows="2" maxlength="500" placeholder="写点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <div class="fp-admin-row" style="margin-top:8px">
+          <button type="button" id="dmSubmitBtn" class="fp-admin-btn">发送私信</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ckPostSheet" class="lg-mask" hidden>
+  <div class="ck-post-sheet" role="dialog" aria-modal="true" aria-labelledby="ckPostTitle">
+    <div class="lg-grab"></div>
+    <div class="lg-head"><b id="ckPostTitle">要不要说两句？</b></div>
+    <div class="fp-report-card" style="box-shadow:none;padding:0">
+      <div class="fp-admin-note" id="ckPostHint"></div>
+      <label class="fp-admin-note" style="display:flex;align-items:center;gap:6px;margin:10px 0 6px;cursor:pointer">
+        <input type="checkbox" id="ckPostCheck" checked> 同步发一条到「车站随便聊」（默认勾选，不想发可取消）
+      </label>
+      <textarea id="ckPostText" class="fp-admin-input" rows="2" maxlength="500"></textarea>
+      <div class="fp-admin-row" style="margin-top:10px;justify-content:flex-end">
+        <button type="button" id="ckPostNoBtn" class="fp-close">不发</button>
+        <button type="button" id="ckPostYesBtn" class="fp-send-btn" style="height:36px;padding:0 18px">确定发布</button>
       </div>
     </div>
   </div>
@@ -715,6 +840,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   var ckAskStation = null;    // 点打卡后先确认：待打卡的车站
   var ckViewRecordsAfter = false;   // 点「完成打卡并查看记录」：打卡完成后直接展示本站我的打卡记录条
   var ckJumpStation = null;   // 打卡成功后记一下：返回首页时自动切到该站所在大区并闪一下
+  var ckPostStation = null;   // 打卡后自动预填发言的入口车站
   var serverOnline = false;
   var seq = 0;
   var visitedCities = {};     // 我打卡过的城市集合（同城判定用，render 时算好）
@@ -822,6 +948,12 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function linkifyText(s) {
+    return esc(s).replace(/(https?:\/\/[^\s<>"']+)/gi, function (u) {
+      var m = u.match(/^(.*?)([.,;:!?)\]]*)$/);
+      return '<a href="' + m[1] + '" target="_blank" rel="noopener noreferrer nofollow">' + m[1] + '</a>' + m[2];
+    });
+  }
   function norm(n) { var s = String(n || '').replace(/\s+/g, ''); return s && s.slice(-1) !== '站' ? s + '站' : s; }
   function keyOf(n) { var s = String(n || '').replace(/\s+/g, ''); return s.slice(-1) === '站' ? s.slice(0, -1) : s; }
   function uid(p) { return p + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 99999).toString(36); }
@@ -863,9 +995,39 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     }, ms || 5000);
   }
 
+  // ---------- 30 秒网络心跳：离线禁打，点「刷新」重新检测后才可继续 ----------
+  var netHeartbeatTimer = null, netCheckBusy = false;
+  function showNetBar(show) {
+    var bar = document.getElementById('netBar');
+    if (bar) bar.hidden = !show;
+  }
+  function checkCloudConnection(manual) {
+    if (netCheckBusy) return Promise.resolve(serverOnline);
+    netCheckBusy = true;
+    return sbRpc('api_share_get', { p_id: '__netcheck__' }, 4000).then(function (res) {
+      var ok = res.status === 200;
+      serverOnline = ok;
+      showNetBar(!ok);
+      if (manual) toast(ok ? '网络已恢复，可以继续操作' : '网络连接异常，暂不能打卡，请稍后再点「刷新」');
+      return ok;
+    }).catch(function () {
+      serverOnline = false;
+      showNetBar(true);
+      if (manual) toast('网络连接异常，暂不能打卡，请稍后再点「刷新」');
+      return false;
+    }).then(function (ok) { netCheckBusy = false; return ok; });
+  }
+  function startNetHeartbeat() {
+    if (netHeartbeatTimer) return;
+    netHeartbeatTimer = setInterval(function () {
+      if (!document.hidden) checkCloudConnection(false);
+    }, 30000);
+  }
+
   // ---------- 身份同步后端（Supabase，带身份钥匙 secret） ----------
   function applyEnsureResult(b, usedSecret, profile) {
     serverOnline = true;
+    showNetBar(false);
     var prevUid = idStore.currentUid;
     storeProfile(b.user_key, b.nickname, b.secret || usedSecret || '');
     if (!prevUid || prevUid === (profile && profile.uid)) idStore.currentUid = b.user_key;
@@ -895,6 +1057,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       return false;
     }).catch(function () {
       serverOnline = false;
+      showNetBar(true);
       if (!idStore.currentUid) {
         var offId = 'local_' + Date.now().toString(36);
         idStore.map[offId] = { uid: offId, nickname: '', secret: '' };
@@ -1573,7 +1736,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     sbRpc('api_nearby', { p_lng: lng, p_lat: lat, p_radius: 50000, p_uid: curUid(), p_limit: 50 }, 10000)
       .then(function (res) {
         if (mySeq !== seq) return;
-        serverOnline = true;
+        if (res.status === 200) { serverOnline = true; showNetBar(false); }
         if (res.status === 200 && res.body.ok && Array.isArray(res.body.items) && res.body.items.length) {
           var have = {};
           nearItems.forEach(function (x) { have[keyOf(x.name)] = true; });
@@ -1629,7 +1792,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     closeInlineAdd(); closeCkBar();
     nearPageOpen = false;
     document.getElementById('nearbyPage').hidden = true;
-    document.getElementById('openNearbyBtn').hidden = false;
+    document.getElementById('openNearbyBtn').hidden = false; document.getElementById('inboxFabBtn').hidden = false;
     setTab('all');
     render();
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1648,7 +1811,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     if (nearPageOpen) {
       nearPageOpen = false;
       document.getElementById('nearbyPage').hidden = true;
-      document.getElementById('openNearbyBtn').hidden = false;
+      document.getElementById('openNearbyBtn').hidden = false; document.getElementById('inboxFabBtn').hidden = false;
       closeInlineAdd();
     }
     var rg = regionOfProvince(stationProvince(lib) || '');
@@ -1709,6 +1872,11 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   }
 
   function doCheckin(s, d) {
+    if (!serverOnline) {
+      showNetBar(true);
+      toast('网络连接异常，暂时无法打卡，请点「刷新」恢复后再操作');
+      return;
+    }
     var me = curUid();
     var isOnsiteLocal = d <= 2000;
     var cid = uid('c'), reqId = uid('req');
@@ -1744,6 +1912,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
           applyNickFromBody(res.body);
           loadHonors().then(function () {
             render();
+            maybeAskCheckinPost(s);
             if (res.body.is_first_checkin) {
               toast('全站首达达成！你是「' + s.name + '」全站首达得主，昵称「' + curProfile().nickname + '」已记入荣誉榜');
             } else if (res.body.is_onsite) {
@@ -1764,6 +1933,51 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       else toast('已在「' + s.name + '」记录一次打卡');
     }
   }
+
+  function maybeAskCheckinPost(s) {
+    if (!s || !s.name) return;
+    pullForumMessages().then(function (ready) {
+      if (!ready) return;
+      var tags = entryTagsFor(s.name, s.city || '', resolveBoardStationObj(s.name, s));
+      ckPostStation = s;
+      document.getElementById('ckPostHint').textContent =
+        '刚在「' + s.name + '」打卡，默认同步发一条到「车站随便聊」，自动带 ' +
+        tags.map(function (t) { return '#' + t; }).join(' ') + '。不想发可以不勾选。';
+      document.getElementById('ckPostText').value = '刚在【' + s.name + '】打了个卡，来报个到～';
+      document.getElementById('ckPostCheck').checked = true;
+      document.getElementById('ckPostSheet').hidden = false;
+    });
+  }
+
+  document.getElementById('ckPostNoBtn').addEventListener('click', function () {
+    document.getElementById('ckPostSheet').hidden = true;
+  });
+  document.getElementById('ckPostSheet').addEventListener('click', function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+  document.getElementById('ckPostYesBtn').addEventListener('click', function () {
+    if (!document.getElementById('ckPostCheck').checked) {
+      document.getElementById('ckPostSheet').hidden = true;
+      return;
+    }
+    var text = (document.getElementById('ckPostText').value || '').trim();
+    if (!text) { toast('先写点内容再发布'); return; }
+    var s = ckPostStation;
+    if (!s) { document.getElementById('ckPostSheet').hidden = true; return; }
+    document.getElementById('ckPostSheet').hidden = true;
+    requireLogin(function () {
+      sbRpc('api_forum_post', {
+        p_user_key: curUid(), p_secret: curSecret(), p_body: text,
+        p_tags: entryTagsFor(s.name, s.city || '', resolveBoardStationObj(s.name, s)),
+        p_reply_to_id: null
+      }, 6000).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok && res.body.item) {
+          boardStore.messages.unshift(res.body.item);
+          toast('已同步发到「车站随便聊」');
+        } else toast((res.body && res.body.message) || '同步发言失败');
+      }).catch(function () { toast('网络连接异常，同步发言未成功'); });
+    }, '登录后才能同步发言');
+  });
 
   function runCardMenuAction(act, s) {
     if (!s) return;
@@ -2340,6 +2554,22 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     base = base.replace(/[^\/]*$/, '');
     return base + 'share.html?u=' + encodeURIComponent(id);
   }
+  function forumMsgLinkFor(shareId) {
+    var base = location.href.split('#')[0].split('?')[0];
+    base = base.replace(/[^\/]*$/, '');
+    return base + 'share_msg.html?m=' + encodeURIComponent(shareId);
+  }
+  function copyTextToClipboard(txt) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      return Promise.resolve();
+    } catch (e) { return Promise.reject(e); }
+  }
   function shareOptsFromUI() {
     return {
       nick: document.getElementById('shOptNick').checked,
@@ -2393,7 +2623,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function openNearbyPage() {
     nearPageOpen = true;
     document.getElementById('nearbyPage').hidden = false;
-    document.getElementById('openNearbyBtn').hidden = true;
+    document.getElementById('openNearbyBtn').hidden = true; document.getElementById('inboxFabBtn').hidden = true;
     document.getElementById('npLocLabel').textContent = curLoc ? curLoc.label : '';
     closeCkBar();
     closeInlineAdd();
@@ -2409,7 +2639,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function closeNearbyPage() {
     nearPageOpen = false;
     document.getElementById('nearbyPage').hidden = true;
-    document.getElementById('openNearbyBtn').hidden = false;
+    document.getElementById('openNearbyBtn').hidden = false; document.getElementById('inboxFabBtn').hidden = false;
     closeInlineAdd();
     var jump = ckJumpStation;
     ckJumpStation = null;
@@ -2564,6 +2794,9 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     var refreshBtn = document.getElementById('ncRefreshBtn');
     if (startBtn) startBtn.addEventListener('click', function () { startFindNearby(); });
     if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshNearbyNow(); });
+    var netRefreshBtn = document.getElementById('netRefreshBtn');
+    if (netRefreshBtn) netRefreshBtn.addEventListener('click', function () { checkCloudConnection(true); });
+    startNetHeartbeat();
   })();
 
   function closeExcludeModal() {
@@ -2713,6 +2946,26 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   }
 
   document.getElementById('topAvatarBtn').addEventListener('click', function () { window.location.href = './profile.html'; });
+  function setInboxBadges(n) {
+    var txt = n > 99 ? '99+' : String(n), show = n > 0;
+    ['inboxFabBadge', 'npInboxBadge', 'boardInboxBadge'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.hidden = !show; el.textContent = txt; }
+    });
+  }
+  function refreshFabInbox() {
+    if (!isAuthed() || !serverOnline) { setInboxBadges(0); return Promise.resolve(false); }
+    return sbRpc('api_forum_inbox', { p_user_key: curUid(), p_secret: curSecret() }, 4000).then(function (r) {
+      var n = (r.status === 200 && r.body && r.body.ok) ? Number(r.body.unread || 0) : 0;
+      setInboxBadges(n);
+      return true;
+    }).catch(function () { setInboxBadges(0); return false; });
+  }
+  document.getElementById('inboxFabBtn').addEventListener('click', function () { window.location.href = './inbox.html'; });
+  document.getElementById('npInboxBtn').addEventListener('click', function () { window.location.href = './inbox.html'; });
+  window.addEventListener('focus', function () { refreshFabInbox(); });
+  setInterval(function () { if (!document.hidden) refreshFabInbox(); }, 20000);
+  setTimeout(function () { refreshFabInbox(); }, 1200);
   document.getElementById('npAvatarBtn').addEventListener('click', function () { window.location.href = './profile.html'; });
   // 长按钮「开始寻找附近的火车站」：请求实时定位 → 成功按当前位置列同城车站（带距离）；失败/未授权 → 网络定位城市弹窗
   function startFindNearby() {
@@ -2722,8 +2975,10 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
       showNearby(pos.coords.longitude, pos.coords.latitude, '我的实时位置');
     }, function () { askIpCity(); }, { enableHighAccuracy: true, timeout: 8000 });
   }
-  // 短按钮「刷新」：网络定位模式重列该城市；实时定位模式重新定位再列；还没定位过 → 等同长按钮
+  // 短按钮「刷新」：先重新检测网络连接（离线禁打靠它恢复），再按当前模式重列车站
   function refreshNearbyNow() {
+    checkCloudConnection(true);
+    if (boardState.cloudReady || boardStore.messages.length) pullForumMessages();
     if (nearMode === 'ip' && nearCity) {
       showNearbyCity(nearCity, (curLoc && curLoc.label) || ('网络定位：' + nearCity), false);
       return;
@@ -2957,168 +3212,140 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   document.getElementById('npList').addEventListener('click', onStationListClick);
 
 
-  // ==================== 车站纯聊天留言板（无标题/无分类/纯展示 + 底部输入框） ====================
-  var BOARD_LS_KEY = 'station-board-stream-v1';
+  // ==================== 全站共用聊天流（发言自动带车站/城市/省份标签，可点标签筛选） ====================
+  var BOARD_LS_KEY = 'station-board-public-v1';
   var boardStore = loadBoardStore();
-  var boardState = { stationName: '', city: '', replyTo: null };
+  var boardState = { stationName: '', city: '', stationObj: null, replyTo: null, replyToId: null, filterTag: '', cloudReady: false, confirmDelId: null, limit: 50, hasMore: false, isAdmin: false, onlyMine: false, adminConfirm: '', checkinConfirmAt: 0, reportShareId: '', dmTargetShare: '', sort: 'new' };
+
+  function forumAuthorName() {
+    var p = curProfile();
+    return String((p && p.nickname) || '').trim() || randNickCode8();
+  }
+  function seedCode8(i) {
+    return ('00000000' + (((i + 1) * 2654435761 + 0x9e2e1291) >>> 0).toString(16)).slice(-8);
+  }
   var curBoardList = [];
 
   function loadBoardStore() {
     try {
       var raw = localStorage.getItem(BOARD_LS_KEY);
-      if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object' && p.added) return p; }
+      if (raw) { var p = JSON.parse(raw); if (p && Array.isArray(p.messages)) return p; }
     } catch (e) {}
-    return { added: {} };
+    return { messages: [] };
+  }
+  function entryTagsFor(name, city, sObj) {
+    var s = sObj || resolveBoardStationObj(name, null) || {};
+    var c = String(s.city || city || '').trim();
+    var prov = stationProvince({ city: c });
+    var cTag = stationCity({ city: c });
+    var out = [];
+    function push(t) { t = String(t || '').trim(); if (t && out.indexOf(t) < 0) out.push(t); }
+    push(name);
+    push(cTag);
+    push(prov);
+    return out;
   }
   function saveBoardStore() {
     try { localStorage.setItem(BOARD_LS_KEY, JSON.stringify(boardStore)); } catch (e) {}
   }
 
-  // 每条模拟消息：[昵称, 时间, 内容, 回复数组内第几条(可选)]
-  var BOARD_CURATED = {
-    '济南站': [
-      ['泉城老司机', '09:12', '提醒一下今天从济南站坐车的朋友：东广场那边地铁围挡占了一半，提着大箱子尽量走西广场进站，平地电梯直达。'],
-      ['第一次来济南', '09:15', '啊我正要买下午的票，请问从济南站到遥墙机场怎么走最稳？带着个28寸箱子。', 0],
-      ['泉城老司机', '09:16', '拖着大箱子就别折腾换乘了，直接去长途汽车站那边坐机场大巴，或者网约车走高速，一个小时出头稳到。', 1],
-      ['西站比东站香', '09:21', '楼上正解。上次我图便宜坐机场大巴转地铁，箱子轮子差点给我干废了。'],
-      ['大明湖畔打工人', '09:34', '有没有人在候车室？二楼的插座是不是又坏了一半，我转了两圈愣是没找到能用的。'],
-      ['插座猎人', '09:36', '别找墙边的了，去中间立柱下面，立柱一圈都有插孔，很少人注意到。', 4],
-      ['大明湖畔打工人', '09:38', '卧槽真的有！谢谢哥，充电宝已插上！', 5],
-      ['绿皮车情怀党', '10:02', '今天站台拍到一列很精神的和谐号，济南站老站房配绿皮车真的怎么看都不腻。'],
-      ['拍车不拍人', '10:05', '几站台拍的？听说北边新场子视角好一点。', 7],
-      ['绿皮车情怀党', '10:08', '6站台西头，不过那边阳光太硬，拍出来逆光，建议往东边挪二十米。', 8],
-      ['带娃出门真难', '10:47', '弱弱问一句，车站母婴室在哪个位置？宝宝突然要换尿布，急。'],
-      ['济南本地宝妈', '10:49', '候车大厅往二楼走，扶梯上去左手边走到头就是，门口有粉色牌子，里面有热水和小床。', 10],
-      ['带娃出门真难', '10:55', '找到了找到了！多亏姐妹！', 11],
-      ['晚班车专业户', '11:30', '实测晚上十一点半以后到站的，地铁末班已经没了，网约车在东广场地下停车场排队很快，别在路边傻站着拦出租。'],
-      ['深夜抵达人', '11:45', '收藏了！我今晚23点20到，正愁怎么回高新区呢。', 13],
-      ['晚班车专业户', '11:46', '你这个点到去拿行李得快，出站到停车场预留15分钟，打车软件记得定位“地下停车场网约车上车点”。', 14],
-      ['泰山凌晨见', '12:03', '一会儿去泰安，济南站出发的车次多不多？不想站票去爬泰山。'],
-      ['泰山老炮', '12:10', '多得很，车次一小时好几趟，只要不是黄金周当天买基本都有座。爬完记得留条腿回来。', 16]
-    ],
-    '济南西站': [
-      ['京沪通勤狗', '08:30', '早高峰济南西进站排队实测：地铁到站下车走到安检口8分钟，安检排了6分钟，全程15分钟搞定。'],
-      ['卡点大师', '08:32', '请问开车打车去的话，东落客平台现在让停几分钟？每次都被赶得慌慌张张。'],
-      ['西站老司机', '08:35', '即停即走名义3分钟，实际上早点去7点前压根没人管。要是行李多直接进地下停车场，走西广场电梯上去很空。', 1],
-      ['第一次坐京沪', '09:02', '求助：济南西站和济南站哪个离趵突泉近？酒店订在泉城广场附近，回程票买哪个方便？'],
-      ['泉城通', '09:04', '那肯定是济南站近啊！济南西在槐荫区偏西，打车过来得半小时。要是买济南西回程，预留一小时路上时间。', 3],
-      ['检票口跑断腿', '10:18', '西站候车厅真的长，16A/17A在最两头，小跑到检票口差点岔气，大家一定看清A还是B！'],
-      ['A股比B股好', '10:21', '冷知识：带大件行李尽量去B口旁边的扶梯下楼，比挤无障碍电梯快多了。', 5],
-      ['奶茶续命中', '12:40', '候车厅里有没有好喝的奶茶？过了安检以后就那几家，人均25起步。'],
-      ['自带杯真香', '12:43', '二楼角落有免费饮水机，自己带个杯子接温水最划算，奶茶店就那样吧。', 7]
-    ],
-    '济南东站': [
-      ['东站接盘侠', '07:50', '住唐冶的同事都说济南东真方便，我们住市中心的来一趟跟出差似的，打车花了我68块钱……'],
-      ['济钢老居民', '08:05', '哈哈真实，东站就是给东部新城和坐济青高铁的人准备的。地铁3号线直达以后好多了。'],
-      ['3号线观察员', '08:07', '补充一下：3号线虽然到东站，但末班车结束得比较早，晚上十点半以后到的车建议提前叫好网约车。', 1],
-      ['早八误车人', '09:40', '血的教训：东站安检口不算多，早高峰7点半到8点半那一波旅行团一来，排队能排二十多分钟，一定早点出门！'],
-      ['商务座常客', '10:15', '东站商务候车区人很少很安静，有免费小零食和饮料，比大厅里舒服太多。'],
-      ['二等座民工', '10:16', '看到这条我默默攥紧了手里的二等座车票和泡面。', 4],
-      ['拍车看这里', '14:20', '今天在这儿蹲了一下午，济青场和石济场列车进出挺密的，西边天桥拍全景特别出片。']
-    ],
-    '北京南站': [
-      ['京津城际钉子户', '08:10', '北京南4号线出站直接上楼安检真的yyds，雨雪天完全不用出门，赶城际半小时前到绰绰有余。'],
-      ['第一次去南站', '08:12', '打车去的话定位哪里最准？上次司机给我放北边走了好久。'],
-      ['南站立交活地图', '08:14', '出发层落客走【东进站口】或者【西进站口】，直接定位“北京南站东落客平台”。北广场那边绕晕个人。', 1],
-      ['南站立交活地图', '08:15', '千万别让司机在环线上随便停，电子眼抓拍即停即走查得严，被拍一次200块。'],
-      ['赶车女孩', '09:30', '姐妹们，14号线来北京南的话换乘要走一段路，拉着大箱子建议直接4号线或者打车到出发层！'],
-      ['汉堡吃不起', '11:20', '过了安检里面的汉堡店永远在排队，想吃东西往里走到最里面的餐饮区，或者提前买点带进来。'],
-      ['13站台等车中', '11:55', '求助：晚上22点40到北京南，地铁4号线还有车吗？回中关村方向。'],
-      ['北京地铁百事通', '11:58', '4号线往安河桥北方向末班大概23点10分左右从南站发（节假日会延长），22:40到跑快点完全赶得上！不行就去地下一层坐夜班公交。', 6],
-      ['赶车女孩', '12:02', '听劝！刚改签早了一班，安心了。', 4]
-    ],
-    '上海虹桥站': [
-      ['虹桥老油条', '08:05', '再科普一次虹桥省命大法：小号检票口（1-15）去【虹桥2号航站楼】下地铁，从机场出发层穿过去安检，人少一半！'],
-      ['第一次来虹桥', '08:07', '啊？我买的是上海虹桥的票，从虹桥2号航站楼站下车进去不会被赶出来吗？'],
-      ['虹桥老油条', '08:08', '不会被赶！航站楼和火车站是连通的，跟着“火车”指示牌走就行，室内通道大概走8到10分钟。大号码检票口就别这么走了，直接虹桥火车站站下。', 1],
-      ['浦东打工人', '09:20', '感谢楼上！今天试了一下真的几乎没人排队，安检员都比我等的人少。', 0],
-      ['虹桥迷路冠军', '10:45', '虹桥出发层P9 P10停车场到底在哪接人方便？每次接朋友都互相找半小时。'],
-      ['接机专业户', '10:48', '让朋友在到达层看你手机定位，P9和P10都有具体分区字母（比如A区B区），跟他约定好字母区，别只报个P9。', 4],
-      ['出差狂人阿凯', '13:15', '23:15到虹桥，2号线已经没了，请问去人民广场打车排队真的要两小时吗？'],
-      ['魔都夜归人', '13:17', '不用两小时那么夸张，但排队四五十分钟很正常。去【东交通中心】找夜宵线公交（316路等）或者虹桥枢纽加班车，比干等出租快。', 6]
-    ],
-    '广州南站': [
-      ['广佛候鸟', '08:20', '广州南最容易犯的错就是跑错东西广场！1-13检票口走西广场，14以后走东广场，走反了拖着箱子横穿候车厅要十分钟。'],
-      ['肠粉加蛋', '08:23', '补充地铁出口的坑：2号线出来尽量走H口或I口，F口绕出去要走老远！'],
-      ['深圳北打工人', '09:10', '在楼下3楼（高架层）转车去香港西九龙的朋友，记得港澳通行证有效签注先弄好，南站内没有现场办签注的机器！'],
-      ['深港跨境仔', '09:12', '对的！而且去香港西九龙是在南站里面直接坐高铁直达，不是去深圳北换乘，第一次来的别搞错啦。', 2],
-      ['凉茶救命', '11:05', '候车大厅人也太多了吧，想坐的地方一个都没有，全是坐在地上的人。'],
-      ['老广叹茶', '11:08', '可以去二楼夹层餐饮区看看，消费一杯柠檬茶坐一小时，比在大厅站着强。', 4],
-      ['赶车暴雨中', '14:50', '外面下大暴雨，出租车通道积水好深！打车来的朋友尽量定位东广场室内落客区。']
-    ],
-    '青岛站': [
-      ['红瓦绿树', '09:05', '全国最浪漫的火车站之一没人反对吧？青岛站出站往南走五分钟就是栈桥和大海，冬天还有海鸥！'],
-      ['南方小土豆', '09:08', '求问去栈桥、八大关玩的话，住青岛站附近方便还是住五四广场方便？'],
-      ['岛城土著', '09:10', '第一次来纯旅游的话住青岛站/中山路附近最方便，步行逛老城；想看海住五四广场。别买到青岛北去，青岛北离海边远着呢。', 1],
-      ['啤酒就蛤蜊', '09:12', '青岛西更远！上次朋友买错到青岛西，下车人都懵了，在黄岛呢。', 1],
-      ['摄影师老王', '11:30', '拍青岛站钟楼最好的角度在站前广场东侧马路对面，早上顺光下午逆光，大家别搞反了。'],
-      ['海风好咸', '15:10', '今天海风有点大，从青岛站去栈桥吹得脑壳疼，大家冬天来一定戴帽子。']
-    ],
-    '泰安站': [
-      ['夜爬特种兵', '18:20', '坐高铁来夜爬泰山的朋友注意：泰安站是高铁站离红门远，泰山站是老站离得近！别下错站。'],
-      ['第一次爬泰山', '18:23', '晚上11点才到泰安站，还有去红门的车吗？还是直接打车？'],
-      ['泰安出租车老周', '18:25', '这个点公交专线早没了，直接打正规网约车，到红门游客中心大概35到45块钱，半小时路程，别理门口喊80的黑车。', 1],
-      ['五岳收集者', '20:40', '下山以后累得腿抖，泰安站候车厅按摩椅救了我的命，就是声音有点大。'],
-      ['岱庙守门人', '21:05', '白天有半天空闲的话，泰安站打车去岱庙逛一圈才20分钟，比直接上山值得多！']
-    ],
-    '大明湖站': [
-      ['泉城慢生活', '10:10', '去大明湖玩真的不用挤济南站，买到【大明湖站】下车，人少安检快，出站走几分钟就是大明湖景区。'],
-      ['周末周边游', '10:14', '真的假的！我上周买的济南站，还骑了共享单车过去。请问大明湖站有地铁吗？'],
-      ['济南公交迷', '10:16', '大明湖站目前地铁不到门口，但公交站很近，打车去泉城广场起步价多一点就到，胜在人少舒服。', 1],
-      ['老济南话事人', '12:30', '这站虽然小，但卖票窗口大姐态度特别好，候车室暖和干净，短途车体验一流。']
-    ]
-  };
-
-  function buildSeedMessages(stationName, city) {
-    var n = norm(stationName);
-    var raw = BOARD_CURATED[n];
-    var arr;
-    if (raw) {
-      arr = raw.map(function (r, i) {
-        var ri = (typeof r[3] === 'number' && r[3] >= 0 && r[3] < i) ? r[3] : null;
-        return {
-          id: 'seed-' + keyOf(n) + '-' + i,
-          author: r[0], time: r[1], text: r[2],
-          replyTo: ri != null ? raw[ri][0] : '',
-          quote: ri != null ? raw[ri][2] : '',
-          mine: false
-        };
-      });
-      return arr;
-    }
-
-    // 其他任意车站：给 10 条围绕站名的真实感闲聊，也带互相接话
-    var c = (city || '').replace(/市$/, '') || '这边';
-    var pool = [
-      [c + '老街坊', '08:40', '有没有最近去过' + n + '的朋友？现在进站要不要提前很久排队？', null],
-      ['赶路小能手', '08:43', '我昨天刚从' + n + '上车，安检挺快的，提前半小时到站完全够用，不用太焦虑。', 0],
-      ['问路不怕远', '09:12', '第一次买' + n + '的车票，打车过去定位写“' + n + '”还是写具体哪个进站口呀？', null],
-      [c + '跑出租的', '09:15', '直接定位“' + n + '-进站口”，别选停车场，走停车场还得拖着箱子绕一圈。', 2],
-      ['带娃坐火车', '10:05', '带娃在' + n + '候车，大厅热水和卫生间好找吗？', null],
-      ['经常路过', '10:08', '好找的，进站以后看头顶蓝色指示牌，饮水处一般挨着卫生间，不懂直接问穿制服的工作人员最快。', 4],
-      ['镜头里的火车', '11:30', '今天在' + n + '附近拍车，天气特别好，来来往Ĉ的车看着就舒服。', null],
-      ['铁轨旁听风', '11:36', '哈哈羡慕，我明天也路过' + n + '，希望别晚点。', 6],
-      ['出差赶路人', '14:20', '提醒一句：买' + n + '的票注意核对站名，别跟周边名字差不多的站搞混了，上车前看清车票信息。', null],
-      ['常坐这趟线', '14:25', '说得对，我上次差点买错站。只要看清站名提前到站，基本都很顺。', 8]
+  // 全站共用公共流预置消息：[昵称, 时间, 内容, 回复数组内第几条(可选), 标签数组]
+  var BOARD_SEED = (function () {
+    var d0 = new Date();
+    var day = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+    var T_HZ = ['杭州东站', '杭州', '浙江'];
+    var T_JN = ['济南站', '济南', '山东'];
+    var T_BJ = ['北京南站', '北京'];
+    var T_SH = ['上海虹桥站', '上海'];
+    var T_QD = ['青岛站', '青岛', '山东'];
+    var raw = [
+      ['杭州老街坊', '08:40', '有没有最近去过杭州东站的朋友？现在进站要不要提前很久排队？', null, T_HZ],
+      ['赶路小能手', '08:43', '我昨天刚从杭州东站上车，安检挺快的，提前半小时到站完全够用，不用太焦虑。', 0, T_HZ],
+      ['问路不怕远', '09:12', '第一次买杭州东站的车票，打车过去定位写“杭州东站”还是写具体哪个进站口呀？', null, T_HZ],
+      ['杭州跑出租的', '09:15', '直接定位“杭州东站-进站口”，别选停车场，走停车场还得拖着箱子绕一圈。', 2, T_HZ],
+      ['带娃坐火车', '10:05', '带娃在杭州东站候车，大厅热水和卫生间好找吗？', null, T_HZ],
+      ['经常路过', '10:08', '好找的，进站以后看头顶蓝色指示牌，饮水处一般挨着卫生间，不懂直接问穿制服的工作人员最快。', 4, T_HZ],
+      ['镜头里的火车', '11:30', '今天在杭州东站附近拍车，天气特别好，来来往往的车看着就舒服。', null, T_HZ],
+      ['铁轨旁听风', '11:36', '哈哈羡慕，我明天也路过杭州东站，希望别晚点。', 6, T_HZ],
+      ['出差赶路人', '14:20', '提醒一句：买杭州东站的票注意核对站名，别跟周边名字差不多的站搞混了，上车前看清车票信息。', null, T_HZ],
+      ['常坐这趟线', '14:25', '说得对，我上次差点买错站。只要看清站名提前到站，基本都很顺。', 8, T_HZ],
+      ['泉城老司机', '09:12', '提醒一下今天从济南站坐车的朋友：东广场那边地铁围挡占了一半，提着大箱子尽量走西广场进站，平地电梯直达。', null, T_JN],
+      ['第一次来济南', '09:15', '啊我正要买下午的票，请问从济南站到遥墙机场怎么走最稳？带着个28寸箱子。', 10, T_JN],
+      ['泉城老司机', '09:16', '拖着大箱子就别折腾换乘了，直接去长途汽车站那边坐机场大巴，或者网约车走高速，一个小时出头稳到。', 11, T_JN],
+      ['大明湖畔打工人', '09:34', '有没有人在候车室？二楼的插座是不是又坏了一半，我转了两圈愣是没找到能用的。', null, T_JN],
+      ['插座猎人', '09:36', '别找墙边的了，去中间立柱下面，立柱一圈都有插孔，很少人注意到。', 13, T_JN],
+      ['京津城际钉子户', '08:10', '北京南4号线出站直接上楼安检真的方便，雨雪天完全不用出门，赶城际半小时前到绰绰有余。', null, T_BJ],
+      ['第一次去南站', '08:12', '打车去的话定位哪里最准？上次司机给我放北边走了好久。', 15, T_BJ],
+      ['南站立交活地图', '08:14', '出发层落客走【东进站口】或者【西进站口】，直接定位“北京南站东落客平台”。北广场那边绕晕个人。', 16, T_BJ],
+      ['虹桥老油条', '08:05', '再科普一次虹桥省命大法：小号检票口（1-15）去【虹桥2号航站楼】下地铁，从机场出发层穿过去安检，人少一半！', null, T_SH],
+      ['第一次来虹桥', '08:07', '啊？我买的是上海虹桥的票，从虹桥2号航站楼站下车进去不会被赶出来吗？', 18, T_SH],
+      ['虹桥老油条', '08:08', '不会被赶！航站楼和火车站是连通的，跟着“火车”指示牌走就行，室内通道大概走8到10分钟。大号码检票口就别这么走了，直接虹桥火车站站下。', 19, T_SH],
+      ['红瓦绿树', '09:05', '全国最浪漫的火车站之一没人反对吧？青岛站出站往南走五分钟就是栈桥和大海，冬天还有海鸥！', null, T_QD],
+      ['南方小土豆', '09:08', '求问去栈桥、八大关玩的话，住青岛站附近方便还是住五四广场方便？', 21, T_QD],
+      ['岛城土著', '09:10', '第一次来纯旅游的话住青岛站/中山路附近最方便，步行逛老城；想看海住五四广场。别买到青岛北去，青岛北离海边远着呢。', 22, T_QD]
     ];
-    // 修正上面一处可能的错字
-    pool[6][2] = '今天在' + n + '附近拍车，天气特别好，来来往往的车看着就舒服。';
-    return pool.map(function (r, i) {
+    return raw.map(function (r, i) {
       var ri = (typeof r[3] === 'number' && r[3] >= 0 && r[3] < i) ? r[3] : null;
       return {
-        id: 'seed-' + keyOf(n) + '-' + i,
-        author: r[0], time: r[1], text: r[2],
-        replyTo: ri != null ? pool[ri][0] : '',
-        quote: ri != null ? pool[ri][2] : '',
-        mine: false
+        id: 'seed-pub-' + i,
+        author: seedCode8(i), time: day + ' ' + r[1], text: r[2],
+        replyTo: ri != null ? seedCode8(ri) : '',
+        quote: ri != null ? raw[ri][2] : '',
+        mine: false,
+        demo: true,
+        tags: r[4].slice()
       };
     });
+  })();
+
+  function getAllBoardMessages() {
+    var list = (boardStore.messages || []).slice();
+    if (boardState.cloudReady) {
+      return list.sort(function (a, b) {
+        if (boardState.sort === 'hot') {
+          var sa = Number(a.ups || 0) - Number(a.downs || 0), sb = Number(b.ups || 0) - Number(b.downs || 0);
+          if (sa !== sb) return sb - sa;
+        }
+        var ta = String(a.created_at || ''), tb = String(b.created_at || '');
+        if (ta !== tb) return tb.localeCompare(ta);
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+    }
+    var seedSorted = BOARD_SEED.slice().sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+    return list.reverse().concat(seedSorted);
   }
 
-  function getAllBoardMessages(stationName, city) {
-    var sKey = keyOf(stationName);
-    var added = (boardStore.added[sKey] || []).slice();
-    return buildSeedMessages(stationName, city).concat(added);
+  function pullForumMessages(append) {
+    boardState.limit = append ? (boardState.limit + 50) : 50;
+    boardState.hasMore = false;
+    return sbRpc('api_forum_list', {
+      p_limit: boardState.limit, p_offset: 0, p_sort: boardState.sort,
+      p_user_key: curUid(), p_secret: curSecret()
+    }, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok && Array.isArray(res.body.items)) {
+        boardState.cloudReady = true;
+        boardState.isAdmin = !!res.body.admin;
+        boardState.hasMore = !!res.body.has_more;
+        boardStore.messages = res.body.items.slice();
+        if (!document.getElementById('forumModal').hidden) { renderBoard(); if (!append) scrollBoardTop(); }
+        if (isAuthed()) {
+          sbRpc('api_forum_inbox', { p_user_key: curUid(), p_secret: curSecret() }, 5000).then(function (r) {
+            var n = (r.status === 200 && r.body && r.body.ok) ? Number(r.body.unread || 0) : 0;
+            setInboxBadges(n);
+          }).catch(function () {});
+        }
+        return true;
+      }
+      boardState.cloudReady = false;
+      boardState.isAdmin = false;
+      if (!document.getElementById('forumModal').hidden) renderBoard();
+      return false;
+    }).catch(function () {
+      boardState.cloudReady = false;
+      boardState.isAdmin = false;
+      if (!document.getElementById('forumModal').hidden) renderBoard();
+      return false;
+    });
   }
 
   function resolveBoardStationObj(stationName, fallbackObj) {
@@ -3136,6 +3363,17 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     boardState.stationName = norm(stationName);
     boardState.city = city || '';
     boardState.stationObj = resolveBoardStationObj(stationName, stationObj);
+    boardState.filterTag = '';
+    boardState.confirmDelId = null;
+    boardState.onlyMine = false;
+    boardState.adminConfirm = '';
+    boardState.checkinConfirmAt = 0;
+    boardState.reportShareId = '';
+    boardState.dmTargetShare = '';
+    document.getElementById('reportSheet').hidden = true;
+    document.getElementById('dmSheet').hidden = true;
+    boardState.cloudReady = false;
+    document.getElementById('msgInput').placeholder = '说点什么…将带 ' + entryTagsFor(stationName, boardState.city, boardState.stationObj).map(function (t) { return '#' + t; }).join(' ') + '（Enter 发送）';
     var ckBtn = document.getElementById('boardCheckinBtn');
     if (ckBtn) ckBtn.hidden = !boardState.stationObj;
     var ckHint = document.getElementById('boardCkHint');
@@ -3147,51 +3385,128 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     var tEl = document.getElementById('toast');
     if (tEl) tEl.classList.remove('show');
     renderBoard();
-    scrollBoardBottom();
+    scrollBoardTop();
+    pullForumMessages();
   }
 
   function closeStationForum() {
     document.getElementById('forumModal').hidden = true;
     document.body.style.overflow = '';
+    document.getElementById('reportSheet').hidden = true;
+    document.getElementById('dmSheet').hidden = true;
     clearBoardReply();
   }
 
   function clearBoardReply() {
     boardState.replyTo = null;
+    boardState.replyToId = null;
     document.getElementById('replyHintBar').hidden = true;
   }
 
-  function scrollBoardBottom() {
+  function scrollBoardTop() {
     var box = document.getElementById('forumScrollBody');
-    box.scrollTop = box.scrollHeight;
+    box.scrollTop = 0;
   }
 
   function renderBoard() {
-    document.getElementById('forumBoardTitle').textContent = boardState.stationName;
+    document.getElementById('forumBoardTitle').textContent = '车站随便聊';
     document.getElementById('forumBoardSub').textContent =
-      (boardState.city ? boardState.city + ' · ' : '') + '随便聊（演示内容，发言存在本机）';
+      '全站共用 · 从某个车站进来发言会自动带上车站 / 城市 / 省份标签' +
+      (boardState.cloudReady ? '（云端公共流 · 最新在最前）' : '');
+    document.getElementById('boardDemoBar').hidden = boardState.cloudReady;
+    document.getElementById('forumRefreshBtn').hidden = !boardState.cloudReady;
+    document.getElementById('boardAdminBtn').hidden = !boardState.isAdmin;
+    if (!boardState.isAdmin) document.getElementById('boardAdminPanel').hidden = true;
+    var adminUid = (document.getElementById('adminUidInput').value || '').trim();
+    var auDel = boardState.adminConfirm === ('deluser:' + adminUid) && !!adminUid;
+    var auBan = boardState.adminConfirm === ('ban:' + adminUid) && !!adminUid;
+    var auUnban = boardState.adminConfirm === ('unban:' + adminUid) && !!adminUid;
+    document.getElementById('adminDelUserBtn').classList.toggle('confirm', auDel);
+    document.getElementById('adminDelUserBtn').textContent = auDel ? '确认删全部' : '删该 ID 全部帖子';
+    document.getElementById('adminBanBtn').classList.toggle('confirm', auBan);
+    document.getElementById('adminBanBtn').textContent = auBan ? '确认禁言' : '禁言';
+    document.getElementById('adminUnbanBtn').classList.toggle('confirm', auUnban);
+    document.getElementById('adminUnbanBtn').textContent = auUnban ? '确认解禁' : '解禁';
+    document.getElementById('boardViewBar').hidden = !boardState.cloudReady;
+    document.getElementById('boardOnlyMineBtn').classList.toggle('active', boardState.onlyMine);
+    document.getElementById('boardSortBtn').textContent = boardState.sort === 'hot' ? '最热' : '最新';
+    document.getElementById('boardSortBtn').classList.toggle('active', boardState.sort === 'hot');
+    var authed = isAuthed();
+    document.getElementById('boardExportMineBtn').hidden = !authed;
+    document.getElementById('boardDelMyAllBtn').hidden = !authed;
+    document.getElementById('boardDelMyAllBtn').classList.toggle('active', boardState.adminConfirm === 'delmyall');
+    document.getElementById('boardDelMyAllBtn').textContent = boardState.adminConfirm === 'delmyall' ? '确认删我全部' : '删我全部';
 
-    curBoardList = getAllBoardMessages(boardState.stationName, boardState.city);
+    var all = getAllBoardMessages();
+    var tag = boardState.filterTag || '';
+    if (boardState.cloudReady && boardState.onlyMine) all = all.filter(function (m) { return !!m.mine; });
+    curBoardList = tag ? all.filter(function (m) { return (m.tags || []).indexOf(tag) >= 0; }) : all;
+    var fbar = document.getElementById('boardFilterBar');
+    if (fbar) {
+      fbar.hidden = !tag;
+      if (tag) document.getElementById('boardFilterText').textContent = '正在筛选 #' + tag + '（' + curBoardList.length + ' 条）';
+    }
+    document.getElementById('boardMoreWrap').hidden = !(boardState.cloudReady && boardState.hasMore && !tag && !boardState.onlyMine);
     var box = document.getElementById('forumMsgList');
     var html = '';
     curBoardList.forEach(function (m, i) {
-      html += '<div class="fm-item' + (m.mine ? ' mine' : '') + '" data-mid="' + esc(m.id) + '">' +
-        '<div class="fm-meta"><span class="fm-author">' + esc(m.author) + '</span>' +
+      var tagsHtml = (m.tags && m.tags.length) ? '<div class="fm-tags">' + m.tags.map(function (t) {
+        return '<button type="button" class="fm-tag' + (tag === t ? ' active' : '') + '" data-tag="' + esc(t) + '">#' + esc(t) + '</button>';
+      }).join('') + '</div>' : '';
+      var adminKey = 'del:' + m.id;
+      var voteBtns = (m.id && m.share_id)
+        ? '<button type="button" class="fm-vote-btn' + (Number(m.my_vote) === 1 ? ' active-up' : '') + '" data-vote="1" data-vid="' + esc(m.id) + '">顶 ' + (m.ups || 0) + '</button>' +
+          '<button type="button" class="fm-vote-btn' + (Number(m.my_vote) === -1 ? ' active-down' : '') + '" data-vote="-1" data-vid="' + esc(m.id) + '">踩 ' + (m.downs || 0) + '</button>'
+        : '';
+      var acts = '<span class="fm-actions">' + voteBtns +
+        '<button type="button" class="fm-reply-btn" data-ridx="' + i + '">回复</button>' +
+        (m.share_id ? '<button type="button" class="fm-share-btn" data-share="' + esc(m.share_id) + '" data-text="' + esc(m.body || m.text || '') + '" data-author="' + esc(m.author_name || m.author || '') + '">分享</button>' : '') +
+        (m.share_id ? '<button type="button" class="fm-report-btn" data-report="' + esc(m.share_id) + '">举报</button>' : '') +
+        (m.share_id && !m.mine ? '<button type="button" class="fm-report-btn" data-dm="' + esc(m.share_id) + '">私信</button>' : '') +
+        (boardState.cloudReady && m.mine && m.id ? '<button type="button" class="fm-del-btn' + (boardState.confirmDelId === m.id ? ' confirm' : '') + '" data-del-id="' + esc(m.id) + '">' + (boardState.confirmDelId === m.id ? '确认删除' : '删除') + '</button>' : '') +
+        (boardState.isAdmin && m.id && m.uid ? '<button type="button" class="fm-admin-btn' + (boardState.adminConfirm === adminKey ? ' confirm' : '') + '" data-admin-act="del" data-id="' + esc(m.id) + '">' + (boardState.adminConfirm === adminKey ? '确认删帖' : '删帖') + '</button>' : '') +
+        (boardState.isAdmin && m.uid ? '<button type="button" class="fm-admin-btn' + (boardState.adminConfirm === 'deluser:' + m.uid ? ' confirm' : '') + '" data-admin-act="deluser" data-uid="' + esc(m.uid) + '">' + (boardState.adminConfirm === 'deluser:' + m.uid ? '确认删全部' : '删此人全部') + '</button>' : '') +
+        (boardState.isAdmin && m.uid ? '<button type="button" class="fm-admin-btn' + (boardState.adminConfirm === 'ban:' + m.uid ? ' confirm' : '') + '" data-admin-act="ban" data-uid="' + esc(m.uid) + '">' + (boardState.adminConfirm === 'ban:' + m.uid ? '确认禁言' : '禁言') + '</button>' : '') +
+        '</span>';
+      var badge = (!boardState.cloudReady && m.mine) ? '<span class="fm-local-badge">本机</span>' : '';
+      var author = m.author_name || m.author || '';
+      var authorHtml = '<span class="fm-author' + (m.demo ? ' fm-demo-author' : '') + '">' + esc(author) + '</span>';
+      html += '<div class="fm-item' + (m.mine ? ' mine' : '') + '" data-mid="' + esc(m.id || m.share_id || '') + '">' +
+        '<div class="fm-meta">' + authorHtml + badge +
           (m.mine ? '<span class="fm-me">我</span>' : '') +
-          '<span class="fm-time">' + esc(m.time) + '</span>' +
-          '<button type="button" class="fm-reply-btn" data-ridx="' + i + '">回复</button></div>' +
-        (m.quote ? '<div class="fm-quote"><b>@' + esc(m.replyTo) + '</b>：' + esc(m.quote) + '</div>' : '') +
-        '<div class="fm-text">' + esc(m.text) + '</div>' +
+          '<span class="fm-time">' + esc(m.time || formatForumTime(m.created_at)) + '</span>' +
+          acts + '</div>' +
+        ((m.reply_quote || m.quote) ? '<div class="fm-quote"><b>@' + esc(m.reply_to_author || m.replyTo) + '</b>：' + linkifyText(m.reply_quote || m.quote) + '</div>' : '') +
+        '<div class="fm-text">' + linkifyText(m.body || m.text || '') + '</div>' + tagsHtml +
       '</div>';
     });
     box.innerHTML = html;
   }
 
+  function formatForumTime(iso) {
+    if (!iso) return '刚刚';
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) +
+        ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    } catch (e) { return String(iso).slice(0, 16).replace('T', ' '); }
+  }
+
+  function toggleBoardFilter(tag) {
+    boardState.filterTag = (boardState.filterTag === tag) ? '' : tag;
+    renderBoard();
+    scrollBoardTop();
+  }
+
   function setBoardReply(idx) {
     var m = curBoardList[idx];
     if (!m) return;
-    boardState.replyTo = { author: m.author, text: m.text };
-    document.getElementById('replyHintName').textContent = '@' + m.author + '：' + (m.text.length > 28 ? m.text.slice(0, 28) + '…' : m.text);
+    var nm = m.author_name || m.author || '';
+    var tx = m.body || m.text || '';
+    boardState.replyTo = { author: nm, text: tx };
+    boardState.replyToId = (typeof m.id === 'number') ? m.id : null;
+    document.getElementById('replyHintName').textContent = '@' + nm + '：' + (tx.length > 28 ? tx.slice(0, 28) + '…' : tx);
     document.getElementById('replyHintBar').hidden = false;
     try { document.getElementById('msgInput').focus(); } catch (e) {}
   }
@@ -3200,37 +3515,337 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     var input = document.getElementById('msgInput');
     var text = input.value.trim();
     if (!text) { try { input.focus(); } catch (e) {} return; }
+    var tags = entryTagsFor(boardState.stationName, boardState.city, boardState.stationObj);
 
-    var sKey = keyOf(boardState.stationName);
-    if (!boardStore.added[sKey]) boardStore.added[sKey] = [];
+    if (boardState.cloudReady) {
+      requireLogin(function () {
+        var btn = document.getElementById('sendMsgBtn');
+        btn.disabled = true; btn.textContent = '发送中…';
+        sbRpc('api_forum_post', {
+          p_user_key: curUid(), p_secret: curSecret(),
+          p_body: text, p_tags: tags,
+          p_reply_to_id: boardState.replyToId || null
+        }, 6000).then(function (res) {
+          btn.disabled = false; btn.textContent = '发送';
+          if (res.status === 200 && res.body && res.body.ok && res.body.item) {
+            boardStore.messages.unshift(res.body.item);
+            input.value = '';
+            clearBoardReply();
+            boardState.filterTag = '';
+            boardState.onlyMine = false;
+            renderBoard();
+            scrollBoardTop();
+          } else if (res.body && res.body.code === 'need_login') {
+            pendingAfterLogin = function () { sendBoardMessage(); };
+            openLoginModal({ title: '登录后才能发言' });
+          } else {
+            toast((res.body && res.body.message) || '发言失败，请稍后重试');
+          }
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = '发送';
+          toast('网络连接异常，发言未发送，请点「刷新」后重试');
+        });
+      }, '登录后才能发言');
+      return;
+    }
+
     var prof = curProfile();
     var msg = {
       id: 'my-' + Date.now() + '-' + Math.floor(Math.random() * 999),
-      author: (prof && prof.nickname) ? prof.nickname : '路过的朋友',
+      author: forumAuthorName(),
       time: '刚刚',
       text: text,
       replyTo: boardState.replyTo ? boardState.replyTo.author : '',
       quote: boardState.replyTo ? boardState.replyTo.text : '',
-      mine: true
+      mine: true,
+      tags: tags
     };
-    boardStore.added[sKey].push(msg);
+    if (!Array.isArray(boardStore.messages)) boardStore.messages = [];
+    boardStore.messages.push(msg);
     saveBoardStore();
 
     input.value = '';
     clearBoardReply();
+    boardState.filterTag = '';
     renderBoard();
-    scrollBoardBottom();
+    scrollBoardTop();
     try { input.focus(); } catch (e) {}
+    toast('云端公共流未连接，这句发言只保存在本机');
   }
+
+  function shareForumMessage(sid, text, author) {
+    var url = forumMsgLinkFor(sid);
+    var body = (text || '') + '\n—— ' + (author || '') + ' · 车站随便聊';
+    var full = body + '\n' + url;
+    function copyFallback() {
+      copyTextToClipboard(full).then(function () {
+        toast('已复制这条发言的分享链接');
+      }).catch(function () { toast('分享链接：' + url); });
+    }
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    if (mobile && navigator.share && navigator.canShare && navigator.canShare({ url: url })) {
+      navigator.share({ title: '车站随便聊 · 一条发言', text: body, url: url }).catch(function (err) {
+        if (!err || err.name !== 'AbortError') copyFallback();
+      });
+    } else copyFallback();
+  }
+
+  function forumAdminCall(kind, params, okText) {
+    var fn = kind === 'del' ? 'api_forum_admin_delete'
+           : kind === 'deluser' ? 'api_forum_admin_delete_user'
+           : 'api_forum_admin_ban';
+    var payload = { p_user_key: curUid(), p_secret: curSecret() };
+    for (var k in params) if (Object.prototype.hasOwnProperty.call(params, k)) payload[k] = params[k];
+    sbRpc(fn, payload, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        toast(typeof okText === 'function' ? okText(res.body) : okText);
+        pullForumMessages();
+        loadAdminBanned();
+      } else {
+        toast((res.body && res.body.message) || '操作失败');
+      }
+    }).catch(function () { toast('网络连接异常，操作未完成'); });
+  }
+
+  function loadAdminBanned() {
+    if (!boardState.isAdmin) return;
+    sbRpc('api_forum_admin_banned_list', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
+      var box = document.getElementById('adminBannedList');
+      if (res.status === 200 && res.body && res.body.ok && Array.isArray(res.body.items)) {
+        box.textContent = res.body.items.length
+          ? ('已禁言：' + res.body.items.map(function (x) { return x.user_key + (x.nickname ? '(' + x.nickname + ')' : ''); }).join('、'))
+          : '当前没有已禁言的 ID。';
+      } else box.textContent = '';
+    }).catch(function () {});
+  }
+
+  function execAdminPanel(kind) {
+    var uid = (document.getElementById('adminUidInput').value || '').trim();
+    if (!uid) { toast('请先填写目标用户 ID'); return; }
+    var key = kind + ':' + uid;
+    if (boardState.adminConfirm !== key) {
+      boardState.adminConfirm = key;
+      renderBoard();
+      return;
+    }
+    boardState.adminConfirm = '';
+    renderBoard();
+    if (kind === 'deluser') {
+      forumAdminCall('deluser', { p_target_user_key: uid }, function (b) { return '已删除 ' + uid + ' 的全部 ' + (b.count || 0) + ' 条发言，分享链接已失效'; });
+    } else {
+      forumAdminCall('ban', { p_target_user_key: uid, p_ban: kind === 'ban' },
+        kind === 'ban' ? ('已禁言 ' + uid + '，该 ID 不能再发言') : ('已解禁 ' + uid));
+    }
+  }
+
+  function submitForumReport() {
+    var sid = boardState.reportShareId;
+    var reason = (document.getElementById('reportReasonInput').value || '').trim();
+    if (!sid) return;
+    sbRpc('api_forum_report', {
+      p_user_key: curUid(), p_secret: curSecret(), p_share_id: sid, p_reason: reason
+    }, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        document.getElementById('reportSheet').hidden = true;
+        toast((res.body && res.body.message) || '已提交举报，管理员会尽快处理');
+      } else if (res.body && res.body.code === 'need_login') {
+        document.getElementById('reportSheet').hidden = true;
+        pendingAfterLogin = function () { submitForumReport(); };
+        openLoginModal({ title: '登录后才能举报' });
+      } else toast((res.body && res.body.message) || '举报失败');
+    }).catch(function () { toast('网络连接异常，举报未提交'); });
+  }
+
+  function submitDirectDm() {
+    var sid = boardState.dmTargetShare;
+    var body = (document.getElementById('dmTextInput').value || '').trim();
+    if (!sid || !body) { toast('先写私信内容'); return; }
+    sbRpc('api_forum_dm_send', {
+      p_user_key: curUid(), p_secret: curSecret(), p_body: body,
+      p_target_share_id: sid, p_to_key: ''
+    }, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        document.getElementById('dmSheet').hidden = true;
+        toast('私信已发送，可在「站内信」查看');
+      } else if (res.body && res.body.code === 'need_login') {
+        document.getElementById('dmSheet').hidden = true;
+        pendingAfterLogin = function () { submitDirectDm(); };
+        openLoginModal({ title: '登录后才能发私信' });
+      } else toast((res.body && res.body.message) || '发送失败');
+    }).catch(function () { toast('网络连接异常，私信未发送'); });
+  }
+
+  document.getElementById('dmCancelBtn').addEventListener('click', function () { document.getElementById('dmSheet').hidden = true; });
+  document.getElementById('dmSheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  document.getElementById('dmSubmitBtn').addEventListener('click', submitDirectDm);
+  document.getElementById('dmTextInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitDirectDm(); }
+  });
 
   document.getElementById('forumCloseBtn').addEventListener('click', closeStationForum);
   document.getElementById('forumModal').addEventListener('click', function (e) {
     if (e.target === document.getElementById('forumModal')) closeStationForum();
   });
+  document.getElementById('forumRefreshBtn').addEventListener('click', function () {
+    pullForumMessages().then(function (ok) { toast(ok ? '已刷新公共流' : '云端公共流未连接，当前内容只保存在本机'); });
+  });
+  document.getElementById('boardMoreBtn').addEventListener('click', function () { pullForumMessages(true); });
+  document.getElementById('boardOnlyMineBtn').addEventListener('click', function () {
+    boardState.onlyMine = !boardState.onlyMine;
+    boardState.filterTag = '';
+    renderBoard();
+    scrollBoardTop();
+  });
+  document.getElementById('boardSortBtn').addEventListener('click', function () {
+    boardState.sort = boardState.sort === 'hot' ? 'new' : 'hot';
+    pullForumMessages();
+  });
+  document.getElementById('boardExportMineBtn').addEventListener('click', function () {
+    sbRpc('api_forum_export_my', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
+      if (!(res.status === 200 && res.body && res.body.ok && Array.isArray(res.body.items))) {
+        toast((res.body && res.body.message) || '导出失败'); return;
+      }
+      var lines = res.body.items.map(function (m) {
+        return '[' + (m.created_at || '') + '] ' + (m.body || '') +
+          '\n标签：' + (m.tags || []).map(function (t) { return '#' + t; }).join(' ') +
+          '  编号：' + (m.share_id || '') + (m.deleted ? '  (已删除)' : '') + '\n';
+      });
+      var blob = new Blob(['我在「车站随便聊」的发言\n\n' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = '我的发言-' + new Date().toISOString().slice(0, 10) + '.txt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('已导出 ' + res.body.items.length + ' 条发言');
+    }).catch(function () { toast('网络连接异常，导出未完成'); });
+  });
+  document.getElementById('boardDelMyAllBtn').addEventListener('click', function () {
+    if (boardState.adminConfirm !== 'delmyall') {
+      boardState.adminConfirm = 'delmyall';
+      renderBoard();
+      return;
+    }
+    boardState.adminConfirm = '';
+    renderBoard();
+    sbRpc('api_forum_delete_my_all', { p_user_key: curUid(), p_secret: curSecret() }, 6000).then(function (res) {
+      if (res.status === 200 && res.body && res.body.ok) {
+        toast('已删除你全部 ' + (res.body.count || 0) + ' 条发言，对应分享链接已失效');
+        pullForumMessages();
+      } else toast((res.body && res.body.message) || '删除失败');
+    }).catch(function () { toast('网络连接异常，删除未完成'); });
+  });
+  document.getElementById('boardAdminBtn').addEventListener('click', function () {
+    var p = document.getElementById('boardAdminPanel');
+    p.hidden = !p.hidden;
+    if (!p.hidden) loadAdminBanned();
+  });
+  document.getElementById('reportCancelBtn').addEventListener('click', function () {
+    document.getElementById('reportSheet').hidden = true;
+  });
+  document.getElementById('reportSheet').addEventListener('click', function (e) {
+    if (e.target === document.getElementById('reportSheet')) document.getElementById('reportSheet').hidden = true;
+  });
+  document.getElementById('reportSubmitBtn').addEventListener('click', submitForumReport);
+  document.getElementById('adminCloseBtn').addEventListener('click', function () {
+    document.getElementById('boardAdminPanel').hidden = true;
+  });
+  document.getElementById('adminDelUserBtn').addEventListener('click', function () { execAdminPanel('deluser'); });
+  document.getElementById('adminBanBtn').addEventListener('click', function () { execAdminPanel('ban'); });
+  document.getElementById('adminUnbanBtn').addEventListener('click', function () { execAdminPanel('unban'); });
+
   document.getElementById('forumMsgList').addEventListener('click', function (e) {
+    var vb = e.target.closest('button[data-vote]');
+    if (vb) {
+      var vid = Number(vb.getAttribute('data-vid')), vv = Number(vb.getAttribute('data-vote'));
+      sbRpc('api_forum_vote', {
+        p_user_key: curUid(), p_secret: curSecret(), p_id: vid, p_vote: vv
+      }, 6000).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) {
+          for (var k = 0; k < boardStore.messages.length; k++) {
+            if (Number(boardStore.messages[k].id) === vid) {
+              boardStore.messages[k].ups = res.body.ups;
+              boardStore.messages[k].downs = res.body.downs;
+              boardStore.messages[k].my_vote = res.body.my_vote;
+              break;
+            }
+          }
+          if (boardState.sort === 'hot') pullForumMessages(); else renderBoard();
+        } else toast((res.body && res.body.message) || '投票失败');
+      }).catch(function () { toast('网络连接异常，投票未成功'); });
+      return;
+    }
+    var tb = e.target.closest('button[data-tag]');
+    if (tb) { toggleBoardFilter(tb.getAttribute('data-tag')); return; }
+    var sb = e.target.closest('button[data-share]');
+    if (sb) {
+      shareForumMessage(sb.getAttribute('data-share'), sb.getAttribute('data-text'), sb.getAttribute('data-author'));
+      return;
+    }
+    var dmb = e.target.closest('button[data-dm]');
+    if (dmb) {
+      boardState.dmTargetShare = dmb.getAttribute('data-dm');
+      document.getElementById('dmTextInput').value = '';
+      document.getElementById('dmTargetHint').textContent = '对方不会看到你的手机号；私信可在「站内信」查看。';
+      document.getElementById('dmSheet').hidden = false;
+      return;
+    }
+    var rp = e.target.closest('button[data-report]');
+    if (rp) {
+      boardState.reportShareId = rp.getAttribute('data-report');
+      document.getElementById('reportReasonInput').value = '';
+      document.getElementById('reportTargetHint').textContent =
+        '举报编号 ' + boardState.reportShareId + ' · 提交后由管理员在站内处理，也可发邮件至 13114793260@163.com';
+      document.getElementById('reportSheet').hidden = false;
+      return;
+    }
+    var ab = e.target.closest('button[data-admin-act]');
+    if (ab) {
+      var act = ab.getAttribute('data-admin-act');
+      var aid = ab.getAttribute('data-id') || '';
+      var aud = ab.getAttribute('data-uid') || '';
+      var akey = act + ':' + (act === 'del' ? aid : aud);
+      if (boardState.adminConfirm !== akey) { boardState.adminConfirm = akey; renderBoard(); return; }
+      boardState.adminConfirm = '';
+      renderBoard();
+      if (act === 'del') {
+        forumAdminCall('del', { p_id: Number(aid) }, '已删除该条发言，分享链接已失效');
+      } else if (act === 'deluser') {
+        forumAdminCall('deluser', { p_target_user_key: aud }, function (b2) { return '已删除 ' + aud + ' 的全部 ' + (b2.count || 0) + ' 条发言'; });
+      } else if (act === 'ban') {
+        forumAdminCall('ban', { p_target_user_key: aud, p_ban: true }, '已禁言 ' + aud + '，该 ID 不能再发言');
+      }
+      return;
+    }
+    var db = e.target.closest('button[data-del-id]');
+    if (db) {
+      var did = Number(db.getAttribute('data-del-id'));
+      if (boardState.confirmDelId !== did) {
+        boardState.confirmDelId = did;
+        renderBoard();
+        return;
+      }
+      boardState.confirmDelId = null;
+      sbRpc('api_forum_delete', { p_user_key: curUid(), p_secret: curSecret(), p_id: did }, 6000).then(function (res) {
+        if (res.status === 200 && res.body && res.body.ok) {
+          boardStore.messages = boardStore.messages.filter(function (m) { return Number(m.id) !== did; });
+          boardState.filterTag = '';
+          renderBoard();
+          scrollBoardTop();
+          toast('已删除，这条发言的分享链接也已失效');
+        } else {
+          toast((res.body && res.body.message) || '删除失败');
+        }
+      }).catch(function () { toast('网络连接异常，删除未完成'); });
+      return;
+    }
     var b = e.target.closest('button[data-ridx]');
     if (!b) return;
     setBoardReply(Number(b.getAttribute('data-ridx')));
+  });
+  document.getElementById('boardFilterClear').addEventListener('click', function () {
+    boardState.filterTag = '';
+    renderBoard();
+    scrollBoardTop();
   });
   document.getElementById('cancelReplyBtn').addEventListener('click', clearBoardReply);
 
@@ -3238,6 +3853,15 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
   function onBoardCheckin() {
     var s = boardState.stationObj || resolveBoardStationObj(boardState.stationName, null);
     if (!s) { toast('这座站暂时缺少位置，没法按距离打卡'); return; }
+    if (boardState.filterTag) {
+      var now = Date.now();
+      if (!boardState.checkinConfirmAt || now - boardState.checkinConfirmAt > 4000) {
+        boardState.checkinConfirmAt = now;
+        toast('正在筛选 #' + boardState.filterTag + '，打卡仍按入口站「' + boardState.stationName + '」；再点一次「打卡」确认');
+        return;
+      }
+    }
+    boardState.checkinConfirmAt = 0;
     closeStationForum();
     tryCheckinObj(s);
   }
@@ -3256,7 +3880,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
     if (VALID_TABS.indexOf(h) !== -1 && h !== tab) {
       if (h === 'all') { if (nearPageOpen) closeNearbyPage(); else { setTab('all', true); render(); } toggleHash('all'); }
       else {
-        if (!nearPageOpen) { nearPageOpen = true; document.getElementById('nearbyPage').hidden = false; document.getElementById('openNearbyBtn').hidden = true; }
+        if (!nearPageOpen) { nearPageOpen = true; document.getElementById('nearbyPage').hidden = false; document.getElementById('openNearbyBtn').hidden = true; document.getElementById('inboxFabBtn').hidden = true; }
         if (h === 'nearby' && nearItems.length === 0 && nearMode === 'gps' && hasLoc()) showNearby(curLoc.lng, curLoc.lat, curLoc.label, true);
         else { setTab(h, true); render(); }
       }
@@ -3265,7 +3889,7 @@ var SEED = [["清华园站","海淀区",116.333243,39.981094],["昌平北站","�
 
   var initHash = (location.hash || '').replace('#', '');
   if (VALID_TABS.indexOf(initHash) !== -1) tab = initHash;
-  if (initHash === 'nearby' || initHash === 'mine' || initHash === 'added') { nearPageOpen = true; document.getElementById('nearbyPage').hidden = false; document.getElementById('openNearbyBtn').hidden = true; }
+  if (initHash === 'nearby' || initHash === 'mine' || initHash === 'added') { nearPageOpen = true; document.getElementById('nearbyPage').hidden = false; document.getElementById('openNearbyBtn').hidden = true; document.getElementById('inboxFabBtn').hidden = true; }
 
   // 登录弹层事件绑定
   (function () {
