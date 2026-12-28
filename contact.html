@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>联系开发者 · 火车站打卡</title>
+<style>
+  :root { --bg: #f4f5f7; --card: #fff; --text: #1d2129; --muted: #6b7280; --border: #e5e7eb; --accent: #c8372d; --accent-soft: #fdf1f0; --accent-border: #f3c9c5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 520px; margin: 0 auto; padding: 14px 14px 32px; }
+  @media (min-width: 520px) { .page { margin: 20px auto; border-radius: 20px; box-shadow: 0 8px 28px rgba(20,25,35,.08); background: var(--bg); padding: 22px 20px 32px; } }
+  .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .back-btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 5px 11px; font-size: 13px; text-decoration: none; }
+  .top-bar h1 { margin: 0; font-size: 21px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .hint { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .mail-btn { display: block; margin-top: 14px; padding: 11px 14px; border-radius: 9px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; }
+  .mail-btn:active { opacity: .85; }
+  .row { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: var(--muted); width: 56px; flex-shrink: 0; }
+  .row .v { flex: 1; }
+  a.inline { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top-bar"><a class="back-btn" href="profile.html">← 返回我的</a><h1>联系开发者</h1></div>
+  <section class="card">
+    <h2>忘记手机号或 PIN</h2>
+    <div class="hint">手机号和 PIN 只存在你自己的设备和本站账号里，没有自动重置通道。如果记不起来了，请发邮件联系开发者说明情况。</div>
+    <a class="mail-btn" id="mailLink" href="mailto:13114793260@163.com?subject=%E7%81%AB%E8%BD%A6%E7%AB%99%E6%89%93%E5%8D%A1%C2%B7%E5%BF%98%E8%AE%B0%E6%89%8B%E6%9C%BA%E5%8F%B7%E6%88%96PIN">发邮件至 13114793260@163.com</a>
+  </section>
+  <section class="card">
+    <h2>发邮件前建议带上</h2>
+    <div class="row"><span class="k">设备</span><span class="v">换手机前的浏览器 / 原设备是否还在</span></div>
+    <div class="row"><span class="k">手机号</span><span class="v">如果还记得，写上手机号后 4 位</span></div>
+    <div class="row"><span class="k">时间</span><span class="v">大致什么时候设的、打过哪座站</span></div>
+  </section>
+</main>
+</body>
+</html>
