@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火车站打卡 · 移动端静态原型（375px）</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
+    --border: #e5e7eb; --accent: #c8372d; --accent-soft: #fdf1f0; --accent-border: #f3c7c3;
+    --green: #167247; --green-soft: #ebf6f0; --green-border: #c9e7d6;
+    --blue: #24568c; --blue-soft: #eef5ff; --blue-line: #cfe0f6;
+    --gold: #8a5a00; --gold-soft: #fff6df; --gold-line: #ecd49a;
+    --amber: #92510a; --amber-soft: #fff7e8; --amber-border: #eed3a3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #dfe3e8; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 页面外框（非原型内容，用于说明这是一份静态原型） ===== */
+  .page-head {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.94);
+    backdrop-filter: blur(8px); border-bottom: 1px solid #d7dbe2; padding: 14px 24px 12px;
+  }
+  .page-head h1 { margin: 0 0 4px; font-size: 19px; }
+  .page-head p { margin: 0; font-size: 12.5px; color: #4b5563; line-height: 1.6; }
+  .page-head .badges { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid #cfd5de; background: #fff; color: #4b5563; }
+  .badge.red { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+  .badge.gold { border-color: var(--gold-line); background: var(--gold-soft); color: var(--gold); }
+  .jump { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .jump a {
+    font-size: 11.5px; text-decoration: none; color: #374151; background: #f3f5f8;
+    border: 1px solid #dde2e9; border-radius: 6px; padding: 3px 8px;
+  }
+  .jump a:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+
+  .board { display: flex; gap: 30px; align-items: flex-start; padding: 26px 24px 60px; overflow-x: auto; }
+  .item { flex: 0 0 375px; width: 375px; }
+  .frame-label { font-size: 12px; color: #4b5563; margin: 0 0 8px 4px; font-weight: 600; }
+  .frame-label span { font-weight: 400; color: #8a94a6; }
+
+  /* ===== 375px 手机框 ===== */
+  .phone {
+    width: 375px; background: #161a20; border-radius: 36px; padding: 9px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, .24);
+  }
+  .screen {
+    width: 357px; min-height: 728px; background: var(--bg); border-radius: 28px;
+    overflow: hidden; position: relative; display: flex; flex-direction: column;
+  }
+  .statusbar {
+    height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; font-size: 11px; color: #1d2129; font-weight: 600;
+  }
+  .statusbar .right { color: #4b5563; font-weight: 500; }
+  .appbar {
+    flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+    padding: 4px 14px 10px;
+  }
+  .appbar h2 { margin: 0; font-size: 17px; font-weight: 700; }
+  .appbar .grow { flex: 1; }
+  .appbar .back { font-size: 21px; line-height: 1; color: var(--accent); width: 20px; }
+  .appbar .act { font-size: 12px; color: var(--blue); }
+  .appbar .proto-tag {
+    font-size: 9.5px; color: #8a94a6; border: 1px solid #d9dde4; border-radius: 4px;
+    padding: 1px 4px; line-height: 1.4; white-space: nowrap;
+  }
+  .body { flex: 1; padding: 0 12px 16px; }
+
+  /* ===== 基础组件 ===== */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
+  .card + .card { margin-top: 9px; }
+  .h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .small { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .tiny { font-size: 10.5px; color: #8a94a6; line-height: 1.5; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.between { justify-content: space-between; }
+  .tag {
+    font-size: 10px; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+    border: 1px solid var(--border); background: #f7f8fa; color: #606a78;
+  }
+  .tag.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .tag.red { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .tag.blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+  .tag.gold { background: var(--gold-soft); border-color: var(--gold-line); color: var(--gold); }
+  .tag.gray { background: #f4f5f7; color: #8a94a6; }
+  .btn {
+    border-radius: 9px; font-size: 13px; font-weight: 600; padding: 8px 14px;
+    border: 1px solid var(--border); background: #fff; color: var(--text); text-align: center;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.ghost { background: #fff; border-color: var(--accent-border); color: var(--accent); }
+  .btn.disabled { background: #e9ebef; border-color: #e3e6eb; color: #a9b0bb; }
+  .btn.block { display: block; width: 100%; padding: 12px; font-size: 14px; border-radius: 11px; }
+  .metric { text-align: center; }
+  .metric b { display: block; font-size: 19px; line-height: 1.25; }
+  .metric span { font-size: 10.5px; color: var(--muted); }
+  .metrics3 { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px 0; }
+  .metrics3 .metric + .metric { border-left: 1px solid var(--border); }
+  .divider { height: 1px; background: var(--border); margin: 10px 0; }
+  .dashed { border-top: 1px dashed var(--border); margin: 9px 0; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
+    background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px;
+  }
+  .chip {
+    display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 6px;
+    background: #f4f5f7; border: 1px solid #eceef2; color: #6b7280; margin: 0 4px 5px 0;
+  }
+  .chip.hit { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .bar { height: 6px; border-radius: 4px; background: #eceef2; overflow: hidden; margin-top: 5px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .bar.green i { background: var(--green); }
+  .notice {
+    font-size: 11.5px; line-height: 1.55; border-radius: 9px; padding: 8px 10px;
+    border: 1px solid var(--blue-line); background: var(--blue-soft); color: var(--blue);
+  }
+  .notice.warn { background: var(--amber-soft); border-color: var(--amber-border); color: #6b3d06; }
+  .notice.red { background: var(--accent-soft); border-color: var(--accent-border); color: #8f241b; }
+  .todo {
+    font-size: 10.5px; line-height: 1.5; color: var(--amber);
+    background: var(--amber-soft); border: 1px dashed var(--amber-border);
+    border-radius: 7px; padding: 6px 8px; margin-top: 8px;
+  }
+  .bottom-cta { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; }
+
+  /* ===== 标注 ===== */
+  .annot {
+    width: 375px; margin-top: 12px; background: #fff; border-radius: 10px;
+    border-left: 3px solid var(--accent); padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(20, 28, 45, .06);
+  }
+  .annot h4 { margin: 0 0 5px; font-size: 12px; color: var(--text); }
+  .annot ul { margin: 0; padding-left: 15px; }
+  .annot li { font-size: 11.5px; color: #4b5563; line-height: 1.6; margin-bottom: 2px; }
+  .annot li b { color: var(--text); }
+  .annot .pending { color: var(--amber); }
+
+  /* ===== 01 定位中 ===== */
+  .searchfake {
+    display: flex; align-items: center; gap: 7px; background: #fff;
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    font-size: 12.5px; color: #a9b0bb;
+  }
+  .locating { text-align: center; padding: 26px 8px 18px; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 12px;
+    border: 3px solid #e1e5ea; border-top-color: var(--accent);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .skeleton { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-top: 9px; }
+  .sk-line { height: 9px; border-radius: 5px; background: #eef0f3; margin-bottom: 7px; }
+  .sk-line.w60 { width: 60%; }
+  .sk-line.w35 { width: 35%; }
+
+  /* ===== 02/03 列表 ===== */
+  .st-card { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 11px 12px; margin-top: 8px; }
+  .st-name { font-size: 15px; font-weight: 700; margin: 0; }
+  .st-meta { margin-top: 4px; font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dist { color: var(--green); font-weight: 700; }
+  .dist.far { color: var(--amber); }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px 2px; }
+  .list-head b { font-size: 13px; }
+  .list-head span { font-size: 11px; color: var(--muted); }
+
+  .scrim { position: absolute; inset: 0; background: rgba(17, 24, 39, .42); z-index: 5; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    background: #fff; border-radius: 18px 18px 0 0; padding: 14px 16px 18px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, .2);
+  }
+  .sheet h3 { margin: 0 0 6px; font-size: 15px; }
+  .sheet p { margin: 0 0 12px; font-size: 12px; color: #4b5563; line-height: 1.6; }
+  .sheet .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ===== 05/06 结果 ===== */
+  .result-hero { text-align: center; padding: 18px 10px 6px; }
+  .medal {
+    width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700;
+  }
+  .medal.gold { background: var(--gold-soft); border: 2px solid var(--gold-line); color: var(--gold); }
+  .medal.gray { background: #f1f3f5; border: 2px solid #e3e6eb; color: #8a94a6; }
+  .result-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+  .result-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 5px 0; }
+  .kv .k { color: var(--muted); flex-shrink: 0; }
+  .kv .v { text-align: right; }
+
+  /* ===== 08/09 详情 ===== */
+  .st-hero { padding: 8px 4px 4px; }
+  .st-hero h2 { margin: 0; font-size: 22px; }
+  .st-hero .sub { margin-top: 5px; font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+  .visit { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12px; }
+  .visit:last-child { border-bottom: none; }
+  .visit .t { color: var(--text); }
+  .visit .d { color: var(--muted); font-size: 11px; text-align: right; }
+
+  /* ===== 10 集章册 ===== */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e7e9ee; padding: 4px; border-radius: 10px; margin: 10px 0; }
+  .tabs span { text-align: center; font-size: 12.5px; padding: 6px 0; border-radius: 7px; color: var(--muted); }
+  .tabs span.on { background: #fff; color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .city-row { padding: 9px 0; border-bottom: 1px dashed var(--border); }
+  .city-row:last-child { border-bottom: none; }
+  .city-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+  .city-top b { font-weight: 700; }
+  .city-top span { font-size: 11px; color: var(--muted); }
+
+  /* ===== 11 分享 ===== */
+  .share-card {
+    border-radius: 16px; padding: 16px;
+    background: linear-gradient(160deg, #fff 0%, #fff 58%, var(--accent-soft) 100%);
+    border: 1px solid var(--accent-border);
+    box-shadow: 0 10px 26px rgba(200, 55, 45, .12);
+  }
+  .share-avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--green-soft);
+    border: 1px solid var(--green-border); color: var(--green);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700;
+  }
+  .share-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; text-align: center; }
+  .share-stats b { display: block; font-size: 20px; color: var(--accent); }
+  .share-stats span { font-size: 10.5px; color: var(--muted); }
+  .toggle { width: 34px; height: 20px; border-radius: 999px; background: #d7dbe2; position: relative; flex-shrink: 0; }
+  .toggle i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on i { left: 16px; }
+  .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+  .opt-row:last-child { border-bottom: none; }
+  .opt-row .lbl { font-size: 12.5px; }
+  .opt-row .lbl small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>火车站打卡 · 移动端静态原型（375px）</h1>
+  <p>这是用于需求对齐的静态原型，不是线上产品。数据为示例，交互不可用；每屏下方「原型说明」标注了设计与待确认点。</p>
+  <div class="badges">
+    <span class="badge red">覆盖 P0 主路径 5 屏</span>
+    <span class="badge">关键状态 4 个</span>
+    <span class="badge gold">到访凭证：仅定位记录（方式待定）</span>
+    <span class="badge">视觉参考现有页面</span>
+  </div>
+  <nav class="jump">
+    <a href="#s01">01 定位中</a>
+    <a href="#s02">02 首页·就近列表</a>
+    <a href="#s03">03 超距提示</a>
+    <a href="#s04">04 拒绝授权·手动选站</a>
+    <a href="#s05">05 结果·首达</a>
+    <a href="#s06">06 结果·非首达</a>
+    <a href="#s07">07 同站重复打卡</a>
+    <a href="#s08">08 详情·未到访</a>
+    <a href="#s09">09 详情·已到访</a>
+    <a href="#s10">10 集章册</a>
+    <a href="#s11">11 分享卡片</a>
+  </nav>
+</header>
+
+<main class="board">
+
+  <!-- ===================== 01 首页 · 定位中 ===================== -->
+  <section class="item" id="s01">
+    <div class="frame-label">01 首页 · 定位中 <span>／ 状态：等待定位结果</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>附近车站</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="locating">
+            <div class="spinner"></div>
+            <div style="font-size:14px;font-weight:700">正在获取你的位置…</div>
+            <div class="small" style="margin-top:5px">用于判断你附近的火车站，仅本次使用</div>
+          </div>
+
+          <div class="skeleton"><div class="sk-line w60"></div><div class="sk-line w35"></div></div>
+          <div class="skeleton"><div class="sk-line w60"></div><div class="sk-line w35"></div></div>
+          <div class="skeleton"><div class="sk-line w60"></div><div class="sk-line w35"></div></div>
+
+          <div class="notice" style="margin-top:14px">
+            还没有定位结果时可先浏览，也可以直接手动选站。
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn disabled block">正在定位…</div>
+          <div style="text-align:center;margin-top:8px"><span style="font-size:12px;color:var(--blue)">跳过，手动选站</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应需求 <b>N-01</b>：首屏就是「附近」，不再要求先进二级页。</li>
+        <li>等待态最多 3 秒；超时或拒绝后自动进入 <b>04 手动选站</b>，不显示空列表。</li>
+        <li class="pending">授权前的说明文案、超时秒数为待确认项，此处仅示意。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 02 首页 · 就近列表 ===================== -->
+  <section class="item" id="s02">
+    <div class="frame-label">02 首页 · 就近车站列表与一键打卡 <span>／ 主状态</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>附近车站</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+          <span class="act">重新定位</span>
+        </div>
+        <div class="body">
+          <div class="row between" style="margin-bottom:8px">
+            <span class="pill">上海市 · 虹桥枢纽</span>
+            <span class="tiny">刚刚更新</span>
+          </div>
+
+          <div class="card">
+            <div class="metrics3">
+              <div class="metric"><b>68</b><span>点亮车站</span></div>
+              <div class="metric"><b>121</b><span>累计打卡</span></div>
+              <div class="metric"><b style="color:var(--accent)">3</b><span>全站首达</span></div>
+            </div>
+          </div>
+
+          <div class="list-head"><b>2 公里内 · 1 座</b><span>可直接打卡</span></div>
+          <div class="st-card">
+            <div class="row between">
+              <div>
+                <p class="st-name">上海虹桥站</p>
+                <div class="st-meta"><span class="dist">320 米</span><span class="tag gray">已收录</span><span class="tag gray">未到访</span></div>
+              </div>
+              <div class="btn primary">打卡</div>
+            </div>
+          </div>
+
+          <div class="list-head"><b>2 公里外 · 2 座</b><span>打卡需确认</span></div>
+          <div class="st-card">
+            <div class="row between">
+              <div>
+                <p class="st-name">上海西站</p>
+                <div class="st-meta"><span class="dist far">2.4 公里</span><span class="tag gray">已收录</span><span class="tag gray">未到访</span></div>
+              </div>
+              <div class="btn ghost">打卡</div>
+            </div>
+          </div>
+          <div class="st-card">
+            <div class="row between">
+              <div>
+                <p class="st-name">上海南站</p>
+                <div class="st-meta"><span class="dist far">5.1 公里</span><span class="tag gray">已收录</span><span class="tag gray">未到访</span></div>
+              </div>
+              <div class="btn ghost">打卡</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn block" style="color:var(--blue);border-color:var(--blue-line);background:var(--blue-soft)">手动选择车站</div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>N-01 / N-02</b>：看到站即可打卡，卡片上只有一个主按钮。</li>
+        <li>按距离分成「2 公里内 / 2 公里外」，用户在点击前就能预期结果差异。</li>
+        <li class="pending">分组标题与「可直接打卡」文案为待确认项。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 03 超距提示 ===================== -->
+  <section class="item" id="s03">
+    <div class="frame-label">03 首页 · 距离超出 2 公里 <span>／ 状态：点「上海西站」打卡后</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>附近车站</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="row between" style="margin-bottom:8px">
+            <span class="pill">上海市 · 虹桥枢纽</span>
+          </div>
+          <div class="st-card">
+            <div class="row between">
+              <div>
+                <p class="st-name">上海虹桥站</p>
+                <div class="st-meta"><span class="dist">320 米</span><span class="tag gray">未到访</span></div>
+              </div>
+              <div class="btn primary">打卡</div>
+            </div>
+          </div>
+          <div class="st-card">
+            <div class="row between">
+              <div>
+                <p class="st-name">上海西站</p>
+                <div class="st-meta"><span class="dist far">2.4 公里</span><span class="tag gray">未到访</span></div>
+              </div>
+              <div class="btn ghost">打卡</div>
+            </div>
+          </div>
+          <div class="tiny" style="margin:14px 2px 0">原型状态：点击 2 公里外车站的「打卡」后弹出下方确认。</div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet">
+          <h3>距离超出 2 公里</h3>
+          <p>你离「上海西站」约 <b>2.4 公里</b>。现在打卡会记一次到访日志，但<b>不会获得全站首达</b>。走到车站 2 公里内再打卡才能参与首达。</p>
+          <div class="btns">
+            <div class="btn">再想想</div>
+            <div class="btn primary">仍要打卡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>N-03</b>：打卡前就把「算不算数」说清楚，而不是打完才解释。</li>
+        <li>沿用现有 2 公里规则；无定位时同样走这个确认，但文案改为「未定位」。</li>
+        <li class="pending">超距记录是否计入「累计打卡」统计，待确认（Q3）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 04 拒绝授权 → 手动选站 ===================== -->
+  <section class="item" id="s04">
+    <div class="frame-label">04 首页 · 定位授权被拒后手动选站 <span>／ 兜底路径</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <span class="back">‹</span>
+          <h2>选择车站</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="notice warn">
+            未获得定位权限。你可以手动选择城市和车站继续打卡；手动选择不会显示距离。
+          </div>
+
+          <div class="searchfake" style="margin-top:10px">搜索站名或城市，如「虹桥」</div>
+
+          <div style="margin-top:12px">
+            <span class="pill" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent)">上海</span>
+            <span class="pill">北京</span>
+            <span class="pill">杭州</span>
+            <span class="pill">南京</span>
+            <span class="pill">成都</span>
+          </div>
+
+          <div class="list-head"><b>上海市 · 全部车站</b><span>187 座</span></div>
+          <div class="st-card">
+            <div class="row between">
+              <div><p class="st-name">上海虹桥站</p><div class="st-meta"><span class="tag gray">未到访</span></div></div>
+              <div class="btn ghost">选择</div>
+            </div>
+          </div>
+          <div class="st-card">
+            <div class="row between">
+              <div><p class="st-name">上海西站</p><div class="st-meta"><span class="tag gray">未到访</span></div></div>
+              <div class="btn ghost">选择</div>
+            </div>
+          </div>
+          <div class="st-card">
+            <div class="row between">
+              <div><p class="st-name">上海南站</p><div class="st-meta"><span class="tag gray">未到访</span></div></div>
+              <div class="btn ghost">选择</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="tiny" style="text-align:center">手动选站后，打卡仍会记录时间；是否算「现场」按未定位处理。</div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>N-04</b>：拒绝授权不是死路，3 步内（选城市 → 选站 → 打卡）可完成。</li>
+        <li>不再默认展示「全国以省会命名的火车站」，避免与「附近」语义冲突（Q10）。</li>
+        <li class="pending">搜索入口是否随本版本恢复，待确认（Q8）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 05 结果 · 首达 ===================== -->
+  <section class="item" id="s05">
+    <div class="frame-label">05 打卡结果 · 全站首达 <span>／ 稀有结果</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>打卡成功</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="result-hero">
+            <div class="medal gold">1</div>
+            <p class="result-title">全站首达达成</p>
+            <div class="result-sub">你是第 1 位到达「上海西站」的人<br>这枚荣誉永久归你</div>
+          </div>
+
+          <div class="card" style="margin-top:8px">
+            <div class="kv"><span class="k">车站</span><span class="v">上海西站 · 上海</span></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">到访时间</span><span class="v">2025-12-28 09:14</span></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">本次位置</span><span class="v">距站 180 米 · 现场</span></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">到访次数</span><span class="v">第 1 次</span></div>
+          </div>
+
+          <div class="todo">
+            到访凭证：当前仅记录定位与时间。凭证的呈现方式（是否补充其他形式）待产品确认，本原型不做照片或车票。
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn primary block">查看我的集章册</div>
+          <div style="text-align:center;margin-top:9px"><span style="font-size:12px;color:var(--muted)">返回首页</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>F-03 / N-03</b>：结果页一次说清「你是谁、哪座站、什么时间、算不算现场」。</li>
+        <li>凭证区做成虚线待定块，明确<b>不预设照片/车票</b>。</li>
+        <li class="pending">首达判定是否由服务端复核，待确认（Q2）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 06 结果 · 非首达 ===================== -->
+  <section class="item" id="s06">
+    <div class="frame-label">06 打卡结果 · 非首达 <span>／ 常见结果</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>已记录到访</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="result-hero">
+            <div class="medal gray">2</div>
+            <p class="result-title">已记录到访</p>
+            <div class="result-sub">上海虹桥站 · 第 1 次到访</div>
+          </div>
+
+          <div class="card" style="margin-top:8px">
+            <div class="kv"><span class="k">到访时间</span><span class="v">2025-12-28 08:42</span></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">本次位置</span><span class="v">距站 320 米 · 现场</span></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">本站首达</span><span class="v">沪上铁迷 · 2024-03-11</span></div>
+          </div>
+
+          <div class="notice" style="margin-top:10px">
+            本站首达已经名花有主。你这次的到访会记入个人记录，点亮车站数 +1。
+          </div>
+
+          <div class="todo">
+            到访凭证：仅定位与时间（方式待定）。
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn primary block">查看站点详情</div>
+          <div style="text-align:center;margin-top:9px"><span style="font-size:12px;color:var(--muted)">返回附近车站</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>N-03 / F-03</b>：没拿到首达时，明确告知归属者与时间，而不是只说「打卡成功」。</li>
+        <li>「点亮车站数 +1」只在该站首次到访时出现，重复到访不增加。</li>
+        <li class="pending">首达归属是否展示昵称，待确认（隐私口径）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 07 同站重复打卡 ===================== -->
+  <section class="item" id="s07">
+    <div class="frame-label">07 同站重复打卡 <span>／ 状态：当天第 2 次</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <span class="back">‹</span>
+          <h2>上海虹桥站</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="st-hero">
+            <h2>上海虹桥站</h2>
+            <div class="sub"><span class="tag green">已到访 1 次</span><span class="tag gray">运营中</span></div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <div class="row between">
+              <span style="font-size:12px;color:var(--muted)">最近一次</span>
+              <span style="font-size:12px">今天 08:42 · 距站 320 米</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:9px">
+            <div class="h3" style="font-size:14px">今天已经打过卡了</div>
+            <div class="small" style="margin-top:5px">继续会记为<b>第 2 次到访</b>：点亮车站数不变，首达归属不变，只增加累计打卡次数。</div>
+          </div>
+
+          <div class="tiny" style="margin:12px 2px 0">原型状态：在已到访站点再次点击「打卡」后出现。</div>
+        </div>
+
+        <div class="scrim"></div>
+        <div class="sheet">
+          <h3>再记一次到访？</h3>
+          <p>这将是「上海虹桥站」的第 <b>2 次</b>到访记录。点亮车站数保持 68 不变。</p>
+          <div class="btns">
+            <div class="btn">取消</div>
+            <div class="btn primary">继续打卡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>同站重复打卡不拦截，但必须先说明「只是次数 +1」，避免用户误以为重复刷能多点亮。</li>
+        <li>与现有实现一致：同一站可多次打卡，记录逐条保留、可删除。</li>
+        <li class="pending">是否限制单日次数、是否需要防刷，待确认（与 Q2 一并定）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 08 站点详情 · 未到访 ===================== -->
+  <section class="item" id="s08">
+    <div class="frame-label">08 站点详情 · 未到访 <span>／ 两种状态的其一</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <span class="back">‹</span>
+          <h2>站点详情</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="st-hero">
+            <h2>上海西站</h2>
+            <div class="sub"><span>上海 · 普陀区</span><span class="tag gray">运营中</span><span class="tag gray">未到访</span></div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <div class="row between">
+              <div>
+                <div style="font-size:13px;font-weight:700">你还没有到访过</div>
+                <div class="small" style="margin-top:4px">到站 2 公里内打卡，可参与本站全站首达</div>
+              </div>
+              <div class="tag red">首达待认领</div>
+            </div>
+            <div class="divider"></div>
+            <div class="row between">
+              <span class="small">我的到访</span><span style="font-size:12px">0 次</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:9px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px">站点信息</div>
+            <div class="kv"><span class="k">城市</span><span class="v">上海</span></div>
+            <div class="kv"><span class="k">状态</span><span class="v">运营中</span></div>
+            <div class="kv"><span class="k">站台规模</span><span class="v">示例数据</span></div>
+            <div class="kv"><span class="k">途经线路</span><span class="v">示例数据</span></div>
+          </div>
+          <div class="todo">站点详情的站台/线路数据来源尚未确定，本原型仅示意版式，不代表真实数据。</div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn primary block">打卡</div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>F-04</b>：站点页要能承载「未到访」态，并用「首达待认领」制造动机。</li>
+        <li>未到访时只给一个主操作：打卡；不展示空的到访记录区。</li>
+        <li class="pending">站台/线路是否进 V1，取决于数据源（Q12）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 09 站点详情 · 已到访 ===================== -->
+  <section class="item" id="s09">
+    <div class="frame-label">09 站点详情 · 已到访 <span>／ 两种状态的其二</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <span class="back">‹</span>
+          <h2>站点详情</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="st-hero">
+            <h2>上海虹桥站</h2>
+            <div class="sub"><span>上海 · 闵行区</span><span class="tag green">已到访 3 次</span><span class="tag gold">首达：你</span></div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <div class="row between" style="margin-bottom:4px">
+              <span style="font-size:13px;font-weight:700">我的到访记录</span>
+              <span class="tiny">共 3 条</span>
+            </div>
+            <div class="visit">
+              <span class="t">2025-12-28 08:42</span>
+              <span class="d">距站 320 米<br>现场 · 第 3 次</span>
+            </div>
+            <div class="visit">
+              <span class="t">2024-05-02 17:20</span>
+              <span class="d">距站 610 米<br>现场 · 第 2 次</span>
+            </div>
+            <div class="visit">
+              <span class="t">2023-10-01 09:05</span>
+              <span class="d">距站 1.4 公里<br>现场 · 第 1 次</span>
+            </div>
+          </div>
+
+          <div class="todo">
+            到访凭证：仅定位记录（时间 + 距离）。凭证是否补充其他形式待定，不做照片、不做车票。
+          </div>
+
+          <div class="notice" style="margin-top:9px">
+            首达自 2023-10-01 起永久归你，删除记录也不会回收。
+          </div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn primary block">再打卡一次</div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>F-02 / F-03 / T-05</b>：已到访态要能回看每一次的时间、距离与次数。</li>
+        <li>凭证区固定为虚线待定块，强调「纯定位」，不引入照片/车票。</li>
+        <li class="pending">距离展示精度、是否展示坐标，待确认（Q2/Q3）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 10 集章册 / 图鉴 ===================== -->
+  <section class="item" id="s10">
+    <div class="frame-label">10 集章册 / 图鉴 <span>／ 按城市分组的收集进度</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <h2>我的集章册</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+          <span class="act">分享</span>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="row between" style="align-items:flex-end">
+              <div>
+                <div style="font-size:12px;color:var(--muted)">全国已点亮</div>
+                <div style="font-size:26px;font-weight:700;line-height:1.2">68<span style="font-size:13px;color:var(--muted);font-weight:500"> / 4,855 座</span></div>
+              </div>
+              <div class="tag">1.4%</div>
+            </div>
+            <div class="bar"><i style="width:1.4%"></i></div>
+            <div class="tiny" style="margin-top:6px">按已收录车站总数计算，示例数据</div>
+          </div>
+
+          <div class="tabs"><span class="on">按城市</span><span>按线路</span></div>
+
+          <div class="card">
+            <div class="city-row">
+              <div class="city-top"><b>上海</b><span>12 / 187</span></div>
+              <div class="bar"><i style="width:6.4%"></i></div>
+              <div style="margin-top:7px">
+                <span class="chip hit">上海虹桥站</span><span class="chip">上海西站</span><span class="chip">上海南站</span><span class="chip">+9</span>
+              </div>
+            </div>
+            <div class="city-row">
+              <div class="city-top"><b>北京</b><span>9 / 214</span></div>
+              <div class="bar"><i style="width:4.2%"></i></div>
+              <div style="margin-top:7px">
+                <span class="chip hit">北京南站</span><span class="chip">北京丰台站</span><span class="chip">+7</span>
+              </div>
+            </div>
+            <div class="city-row">
+              <div class="city-top"><b>杭州</b><span>5 / 93</span></div>
+              <div class="bar"><i style="width:5.4%"></i></div>
+              <div style="margin-top:7px">
+                <span class="chip hit">杭州东站</span><span class="chip">杭州站</span><span class="chip">+3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice" style="margin-top:10px">
+            未点亮：上海西站、上海南站、北京丰台站… 到站 2 公里内打卡即可点亮。
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>F-01</b>：图鉴要回答「全国多少、这个城市差哪几座」。</li>
+        <li>「未点亮」直接给下一步行动，而不是只展示成就。</li>
+        <li class="pending">分组维度（城市 / 线路）哪个作为默认，待确认；此处以城市为主、线路为备选页签。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 11 分享卡片 ===================== -->
+  <section class="item" id="s11">
+    <div class="frame-label">11 分享卡片 <span>／ 只读分享预览</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="right">5G&nbsp;&nbsp;100%</span></div>
+        <div class="appbar">
+          <span class="back">‹</span>
+          <h2>分享我的打卡</h2>
+          <span class="grow"></span>
+          <span class="proto-tag">原型</span>
+        </div>
+        <div class="body">
+          <div class="share-card">
+            <div class="row" style="gap:10px">
+              <div class="share-avatar">沪</div>
+              <div>
+                <div style="font-size:16px;font-weight:700">沪上铁迷_8f3a</div>
+                <div class="tiny">点亮了 68 座火车站，拿下 3 座全站首达</div>
+              </div>
+            </div>
+            <div class="share-stats">
+              <div><b>68</b><span>点亮车站</span></div>
+              <div><b>121</b><span>累计打卡</span></div>
+              <div><b>3</b><span>全站首达</span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="tiny" style="margin-bottom:6px">常去的城市</div>
+            <div class="city-top" style="font-size:12px"><b>上海</b><span>12 座</span></div>
+            <div class="city-top" style="font-size:12px"><b>北京</b><span>9 座</span></div>
+            <div class="city-top" style="font-size:12px"><b>杭州</b><span>5 座</span></div>
+            <div class="divider"></div>
+            <div>
+              <span class="chip hit">上海虹桥站</span>
+              <span class="chip hit">北京南站</span>
+              <span class="chip hit">杭州东站</span>
+              <span class="chip">+65</span>
+            </div>
+            <div class="tiny" style="margin-top:10px;text-align:center">火车站打卡 · 点亮你到过的每一座站</div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="opt-row">
+              <div class="lbl">显示我的昵称<small>关闭后显示「一位打卡旅行者」</small></div>
+              <div class="toggle on"><i></i></div>
+            </div>
+            <div class="opt-row">
+              <div class="lbl">显示站名清单<small>关闭后只显示站数与次数</small></div>
+              <div class="toggle on"><i></i></div>
+            </div>
+            <div class="opt-row">
+              <div class="lbl">显示全站首达<small>关闭后不展示首达数量与站名</small></div>
+              <div class="toggle on"><i></i></div>
+            </div>
+          </div>
+          <div class="todo">分享卡当前为文字 + 数字版式；是否加入地图或时间线，待确认，本原型不做照片。</div>
+        </div>
+        <div class="bottom-cta">
+          <div class="btn primary block">复制分享链接</div>
+        </div>
+      </div>
+    </div>
+    <div class="annot">
+      <h4>原型说明</h4>
+      <ul>
+        <li>对应 <b>F-08 / C-01</b>：分享是图鉴的对外表达，先保证「数字可信、隐私可控」。</li>
+        <li>三项开关沿用现有实现，默认全开；关闭后文案要说清对方看到什么。</li>
+        <li class="pending">是否做行程级分享、地图卡，属 P1，待确认（T-03/T-04）。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer style="padding:0 24px 48px;font-size:12px;color:#5b6472;line-height:1.7">
+  说明：本页为静态原型，仅用于需求对齐；所有数据为示例，交互未接入真实接口。到访凭证的具体形式尚未确定，原型统一按「定位记录」展示并标注待定。<br>
+  文件路径：docs/prototype/index.html
+</footer>
+
+</body>
+</html>
