@@ -71,7 +71,7 @@
     <a href="./index.html" class="back-btn">← 返回打卡</a>
     <h1>我的身份</h1>
   </div>
-  <p class="lead">不用注册登录。每人有一座固定的车站代号用来找回身份；抢到首添或首卡后，昵称永久锁定归你。</p>
+  <p class="lead">不用注册登录。每人有一座固定的车站代号用来找回身份；抢到首添或全站首达后，昵称永久锁定归你。</p>
 
   <section class="stats" id="pStats">
     <div class="stat"><b id="statStations">0</b><span>去过的车站</span></div>
@@ -87,7 +87,7 @@
       </div>
       <div style="min-width:0">
         <div><span id="pNickDisplay" class="nick-big">还没起昵称</span><span id="pStatusTag" class="status-tag">待起昵称</span></div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px" id="pNickSub">起一个喜欢的名字，抢到首添或首卡就会锁定归你</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px" id="pNickSub">起一个喜欢的名字，抢到首添或全站首达就会锁定归你</div>
       </div>
     </div>
 
@@ -96,7 +96,7 @@
       <button type="button" id="saveNickBtn" class="btn-main">保存昵称</button>
     </div>
     <div id="nickLockBanner" class="ok-bar" hidden></div>
-    <div id="nickHint" class="hint">拿到任意一座站的首添或首卡前，昵称可以随便改（名字不能跟别人重复）。一旦抢到首添或首卡，当下的名字就永远归你，不能再改。</div>
+    <div id="nickHint" class="hint">拿到任意一座站的首添或全站首达前，昵称可以随便改（名字不能跟别人重复）。一旦抢到首添或全站首达，当下的名字就永远归你，不能再改。</div>
     <div id="nickErr" class="err" hidden></div>
 
     <div class="alias-box">
@@ -136,7 +136,7 @@
   </section>
 
   <footer class="footer">
-    <div>首添 / 首卡规则：用户第一个补进库的车站记首添；所有车站都开放首卡，但必须 2 公里内现场打卡才得首卡（超距只记日志），首卡永久归首任。</div>
+    <div>首添 / 全站首达规则：用户第一个补进库的车站记首添；所有车站都开放全站首达，但必须 2 公里内现场打卡才得全站首达（超距只记日志），全站首达永久归首任。</div>
     <div style="margin-top:8px">
       <a href="./architecture-checklist.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px;margin-right:10px">内部架构说明</a>
       <a href="./milestone-plan.html" target="_blank" rel="noopener" style="color:var(--muted);font-size:11.5px">首功规则方案页</a>
@@ -215,7 +215,7 @@
     var st = document.getElementById('pStatusTag');
     st.className = prof.nickLocked ? 'status-tag ok' : 'status-tag';
     st.textContent = prof.nickLocked ? '已锁定' : (prof.nickname ? '未锁定' : '待起昵称');
-    document.getElementById('pNickSub').textContent = prof.nickLocked ? ('昵称已通过「' + (prof.lockedByHonor || '首功') + '」永久锁定归你') : (prof.nickname ? '还没抢到首添首卡，仍可改名；抢到后就会锁定' : '起一个喜欢的名字，抢到首添或首卡就会锁定归你');
+    document.getElementById('pNickSub').textContent = prof.nickLocked ? ('昵称已通过「' + (prof.lockedByHonor || '首功') + '」永久锁定归你') : (prof.nickname ? '还没抢到首添全站首达，仍可改名；抢到后就会锁定' : '起一个喜欢的名字，抢到首添或全站首达就会锁定归你');
     document.getElementById('bigAvatar').className = 'big-avatar' + (prof.nickLocked ? ' locked' : '');
 
     var ni = document.getElementById('nickInput'), sb = document.getElementById('saveNickBtn');
