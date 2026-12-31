@@ -1,0 +1,43 @@
+name: Keep Supabase active
+
+on:
+  schedule:
+    # 每天 03:17 UTC（北京时间 11:17），避开整点高峰
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Call public read-only API
+        env:
+          SUPABASE_URL: https://bkcfqnhlaviuhdeobxrv.supabase.co
+          # 这是前端公开使用的 publishable key，不是 service_role 密钥
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_mTAQGM5yyXF85TI16kOpkg_h4K1Sko5
+        run: |
+          set -euo pipefail
+
+          code=$(curl -sS \
+            --retry 3 \
+            --retry-delay 10 \
+            -o /tmp/supabase-keepalive.json \
+            -w "%{http_code}" \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/api_honors" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_uid":""}')
+
+          echo "Supabase keepalive HTTP status: $code"
+
+          if [ "$code" != "200" ]; then
+            echo "Response:"
+            head -c 500 /tmp/supabase-keepalive.json || true
+            exit 1
+          fi
